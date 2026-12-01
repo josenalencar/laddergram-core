@@ -46,7 +46,7 @@ section('DDD: tracking, then both chambers paced');
     ok('read as DDD with an AV delay of 160 ms', L.pacing.mode === 'DDD' && L.pacing.aviMs === 160, JSON.stringify(L.pacing));
     ok('the lower rate comes from the paced atrial cycles (1000 ms)', L.pacing.lriMs === 1000);
     ok('every P the ventricle follows is preempted, not blocked', L.pacing.tracked.length === input.beats.length
-       && L.pacing.tracked.every(t => L.paths.some(p => p.atrialId === t.atrialId && p.role === 'av-preempted' && p.style === 'dashed'))
+       && L.pacing.tracked.every(t => L.paths.some(p => p.atrialId === t.atrialId && p.role === 'av-preempted' && p.style === 'solid' && p.terminal === 'block'))
        && !L.paths.some(p => p.role === 'av-block'));
     const aStims = L.events.filter(e => e.role === 'stim-atrial');
     ok('a stimulus on each paced atrium, at the top of the A tier', aStims.length === input.atrial.filter(a => a.origin === 'paced').length && aStims.every(e => e.tier === 'A' && e.frac === 0));

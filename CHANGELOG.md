@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.40.0 — 2026-12-01 (Tratado conventions)
+
+- **Every dot filled.** The open-circle-measured / filled-dot-inferred distinction (1.33) is gone from the drawing:
+  it is not in the ladder-diagram literature and the Tratado de ECG never used it; what is inferred is said by the
+  dashed line. `isMeasured` / `MEASURED_SOURCES` stay as data (export `inferred`); a reader can still make one dot
+  hollow (restyle `hollow: true`).
+- **Paced, atrial tracking:** the AV of a tracked P (preempted by the paced ventricle, `av-preempted`) is drawn
+  solid with the block bar, as any P that stopped in the node — not dashed (dashed stays concealed conduction).
+- **Segments:** `segmentCuts: false` leaves out the dashed line where the mechanism changes (default unchanged).
+
+## 1.39.0 — 2026-12-01 (dual AV-nodal response)
+
+- A P the reader gives to two QRS (both beats `pairedAtrialId` = that P) went down both pathways: the first QRS is the
+  fast-pathway beat (straight AV, as always), every later one a slow-pathway beat — its AV line drawn wavy from the
+  same P (`role: 'av-slow'`), its His and V as any conducted beat. One note: "Dual AV-nodal response (1:2): N P
+  conducted twice — down the fast pathway (PR …) and the slow pathway (PR …, wavy)". The slow beats carry the
+  interval flag `dual-slow` and are left out of the AH, the conduction pattern and the PR / short-PR notes. Never
+  read on its own: a P told to only one beat pairs as before, and plausibility (P4) is unchanged. `egm.js` and
+  `features.js` read the slow beat as conducted. (Tratado de ECG, Cap36_Fig08.)
+
 ## 1.38.1 — 2026-12-01 (where the strip begins)
 
 - `buildLadder` takes `stripStartMs` (default 0): where the tracing begins on the marks' time axis. The beat(s) read as

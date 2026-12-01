@@ -636,10 +636,10 @@ export function resolveGroup(ladder, view, layout, g, { selected = null, visible
         events.push({
             x: view.xOf(e.tMs), y: yOf(layout, e.tier, e.frac, g),
             style: e.style === 'asterisk' || e.style === 'stim' ? e.style : 'dot',
-            // Open = measured on the tracing, filled = inferred: a dot on an onset someone found on the tracing,
-            // whoever found it, is measured (isMeasured). A reader restyling one dot says it outright, and a
-            // colour travels the same way.
-            hollow: e.hollow != null ? !!e.hollow : isMeasured(e),
+            // Every dot filled (1.40): the open-measured / filled-inferred distinction (1.33) is not in the ladder
+            // literature and the Tratado de ECG never used it; what is inferred is said by the dashed line. A reader
+            // restyling one dot hollow says it outright, and a colour travels the same way.
+            hollow: e.hollow != null ? !!e.hollow : false,
             highlight: !!(selId && (e.beatId === selId || e.atrialId === selId)),
             ...(e.color ? { color: e.color } : {}),
         });

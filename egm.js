@@ -429,7 +429,7 @@ export function egmSchedule(input, ep = DEFAULT_EP) {
         // bundle-branch re-entry: the His is the bystander fired at each turn of the circuit, one HV before the QRS
         const turn = !ante && L.mechanism === 'bbrt' ? L.paths.find(p => p.role === 'his-retro' && p.beatId === v.beatId) : null;
         if (ante || turn) { b.tH = (ante || turn).from.tMs; b.HV = r1(v.tMs - b.tH); }
-        const av = L.paths.find(p => p.role === 'av' && p.beatId === v.beatId);
+        const av = L.paths.find(p => (p.role === 'av' || p.role === 'av-slow') && p.beatId === v.beatId);   // av-slow: a dual response's slow beat
         const feeding = av && atrialActs.find(a => near(a.tMs, av.from.tMs, 2));
         if (feeding && b.tH != null) {
             b.tHisA = r1(feeding.tMs + atrialSequence(feeding.origin, P).HisA);

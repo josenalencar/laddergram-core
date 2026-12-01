@@ -68,6 +68,8 @@ export function extractFeatures(ladder, beats = [], atrial = [], { readingId = n
             for (const b of B) { const iv = ivOf.get(b.id); if (iv && iv.PRms != null && Math.abs(b.qrsOnMs - iv.PRms - a.tMs) <= 1 && !beatP.has(b.id)) { bId = b.id; break; } }
         }
         if (bId != null && !beatP.has(bId)) { pBeat.set(a.id, bId); beatP.set(bId, a.id); }
+        // a dual AV-nodal response (1.39): the same P's slow-pathway beat is conducted by it too
+        for (const p of own) if (p.role === 'av-slow' && p.beatId != null && !beatP.has(p.beatId)) beatP.set(p.beatId, a.id);
     }
     const isRetroP = (a) => retroEvents.some(e => Math.abs(e.tMs - a.tMs) <= (CIRCUITS.has(mech) || mech === 'jt' ? 40 : 2))
         || (pathsOfA.get(a.id) || []).some(p => p.role === 'atrium-retro');

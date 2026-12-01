@@ -198,6 +198,10 @@ section('a strip in segments');
     ok('the run is drawn from a ventricular focus, the sinus beats conducted', L.events.filter(e => e.role === 'focus-ventricular').length === 4 && L.paths.filter(p => p.role === 'av' && p.beatId).length >= 8);
     ok('the notes say which stretch each claim is about', L.claims[0].code === 'segments' && L.notes.some(n => /^NSVT \(3\.3–5 s\)/.test(n)));
     ok('unique ids and keys', new Set(L.paths.map(p => p.id)).size === L.paths.length && new Set(L.events.map(e => e.key)).size === L.events.length);
+    ok('segmentCuts: false draws no cut, the same ladder otherwise', (() => {
+        const N = buildLadder({ beats, atrial, mechanism: 'avnodal', segments: segs, durationMs: tr.durationMs, segmentCuts: false });
+        return !N.paths.some(p => p.role === 'segment-cut') && N.paths.length === L.paths.length - 2;
+    })());
     ok('one segment is no segmentation', buildLadder({ beats, atrial, mechanism: 'avnodal', segments: [segs[0]] }).paths.every(p => p.role !== 'segment-cut'));
     const j = fromLaddergramJson(JSON.parse(JSON.stringify(toLaddergramJson({ beats: beats.map(b => ({ ...b, origin: 'paced' })), atrial, mechanism: 'avnodal', params: {}, ladder: L, segments: segs, reading: 'nsvt' }))));
     ok('the file keeps the segments, the reading and the paced flag', j.segments?.length === 3 && j.reading === 'nsvt' && j.beats.every(b => b.origin === 'paced'));

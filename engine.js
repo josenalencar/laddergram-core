@@ -98,7 +98,7 @@ export const overAccessoryPathway = (b) => !!b && b.conduction === 'AP' && b.qua
  * drawn filled. Who placed a mark is the editor's business (its handle on the strip says it), not the figure's.
  */
 export const MEASURED_SOURCES = Object.freeze(new Set(['user', 'auto', 'engine', 'imported']));
-/** A ladder event that stands on an onset found on the tracing: drawn as an open circle. */
+/** A ladder event that stands on an onset found on the tracing (data only since 1.40: every dot is drawn filled). */
 export const isMeasured = (e) => !!e && MEASURED_SOURCES.has(e.source);
 /** Readings in which a marked P conducts to the QRS after it: which P conducted a beat is the reader's to say. */
 export const CHAINED_READINGS = Object.freeze(new Set(['avnodal', 'at', 'pvc', 'hisExtra']));
@@ -168,7 +168,7 @@ function tierContext(list) {
 
 /** Stamped into every ladder and every export, so a figure can say which engine drew it. */
 export const ENGINE_NAME = 'laddergram-core';
-export const ENGINE_VERSION = '1.38.1';   // = package.json version (test_versions.mjs)
+export const ENGINE_VERSION = '1.40.0';   // = package.json version (test_versions.mjs)
 /** The plausibility rules (rhythm.js) as their own versioned component — history in rhythm.js and the viewer's js/versions.js. */
 export const PLAUSIBILITY_VERSION = 'P4';
 
@@ -569,6 +569,32 @@ function sinusEntry(B, a, { sn = true, focus = false, snT = null } = {}) {
 }
 
 /** Antegrade AV-nodal conduction (in AV, or AV fast when the pair is drawn). */
+/**
+ * Dual AV-nodal response: the beats the reader gave a P that an EARLIER beat was also given (both pairedAtrialId).
+ * The earliest QRS of the P is its fast-pathway beat; every later one is a slow-pathway beat. → Map beatId → atrialId.
+ */
+function dualSlowBeats(pairs, bById) {
+    const byA = new Map();
+    for (const [bId, aId] of pairs) { const b = bById.get(bId); if (b && b.pairedAtrialId === aId) (byA.get(aId) || byA.set(aId, []).get(aId)).push(b); }
+    const slow = new Map();
+    for (const [aId, bs] of byA) if (bs.length >= 2) bs.slice().sort(byQ).slice(1).forEach(b => slow.set(b.id, aId));
+    return slow;
+}
+
+function dualNote(B, slowOf) {
+    if (!slowOf.size) return;
+    const iv = new Map(B.L.intervals.map(i => [i.beatId, i]));
+    const fast = [], slow = [];
+    for (const [bId, aId] of slowOf) {
+        if (iv.get(bId)?.PRms != null) slow.push(iv.get(bId).PRms);
+        const f = B.L.intervals.find(i => i.beatId !== bId && !slowOf.has(i.beatId) && B.L.paths.some(p => p.role === 'av' && p.beatId === i.beatId && p.atrialId === aId));
+        if (f?.PRms != null) fast.push(f.PRms);
+    }
+    const span = (a) => { if (!a.length) return '…'; const lo = Math.round(Math.min(...a)), hi = Math.round(Math.max(...a)); return lo === hi ? `${lo}` : `${lo}–${hi}`; };
+    const n = new Set(slowOf.values()).size;
+    B.note(`Dual AV-nodal response (1:2): ${n} P conducted twice — down the fast pathway (PR ${span(fast)} ms) and the slow pathway (PR ${span(slow)} ms, wavy), two QRS from one P.`, 'info', 'dual-response');
+}
+
 function avConduct(B, tIn, tOut, o = {}) {
     return B.seg([B.T.av, tIn, 0], [B.T.av, tOut, 1], { role: 'av', ...o });
 }
@@ -1093,8 +1119,12 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
                        : (b) => !isAtrialOrigin(b) && (b.quality === 'pvc' || (excludeWide && isWide(b, P) && !b.conduction));
 
     const { pairs } = pairAtrialToBeats(beats.filter(b => !ectopic(b)), atrial, P);
-    const beatOfA = new Map([...pairs].map(([bId, aId]) => [aId, bId]));
     const bById = new Map(beats.map(b => [b.id, b]));
+    // Dual AV-nodal response (1.39): the reader gave ONE P to two QRS (both told, pairedAtrialId) — the P went down
+    // the fast pathway (the first QRS) and the slow pathway (the later one). Only the fast beat is the P's beat for the
+    // conduction pattern, the AH and the PR notes; the slow one is drawn wavy from the same P. Never read on its own.
+    const slowOf = dualSlowBeats(pairs, bById);
+    const beatOfA = new Map([...pairs].filter(([bId]) => !slowOf.has(bId)).map(([bId, aId]) => [aId, bId]));
     // The first beat(s) whose P fell before the strip began: conducted, drawn from the left edge (not in VT).
     const prOff = median([...pairs].filter(([bId]) => !overAccessoryPathway(bById.get(bId)))
         .map(([bId, aId]) => bById.get(bId).qrsOnMs - atrial.find(x => x.id === aId).tMs)) ?? typicalPR(P);
@@ -1127,17 +1157,18 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     const ahOf = new Map();
     // A beat over the pathway says nothing about the node from its PR: its nodal wave is the assumed one.
     for (const [bId, aId] of pairs) {
+        if (slowOf.has(bId)) continue;
         const a = atrial.find(x => x.id === aId), b = bById.get(bId);
         ahOf.set(aId, overAccessoryPathway(b) ? beatParams(B, b).preAH : b.qrsOnMs - P.HV - (a.tMs + P.PA));
     }
     // The AH a blocked P is drawn crossing the node with is read off the measured beats: a beat over the
     // pathway carries only the assumed nodal AH, so it is no yardstick (unless nothing else conducted).
-    const measuredAHs = [...pairs].filter(([bId]) => !overAccessoryPathway(bById.get(bId))).map(([, aId]) => ahOf.get(aId));
+    const measuredAHs = [...pairs].filter(([bId]) => !slowOf.has(bId) && !overAccessoryPathway(bById.get(bId))).map(([, aId]) => ahOf.get(aId));
     const AHs = measuredAHs.length ? measuredAHs : [...ahOf.values()];
     const ectopicOnsets = beats.filter(b => !pairs.has(b.id) && !off.has(b.id) && (vt || !isAtrialOrigin(b))).map(b => b.qrsOnMs);
     // A P so close to the end that its QRS would fall after the record is not
     // a blocked P — the strip just stops. Enter the node, leave the end open.
-    const pairedPR = [...pairs].map(([bId, aId]) => bById.get(bId).qrsOnMs - atrial.find(x => x.id === aId).tMs);
+    const pairedPR = [...pairs].filter(([bId]) => !slowOf.has(bId)).map(([bId, aId]) => bById.get(bId).qrsOnMs - atrial.find(x => x.id === aId).tMs);
     const reachMs = (pairedPR.length ? Math.max(...pairedPR) : 200) + 40;
     const lastQ = beats.length ? beats[beats.length - 1].qrsOnMs : -Infinity;
     const truncated = new Set(atrial.filter(a => !beatOfA.has(a.id) && !claimedRetro.has(a.id) &&
@@ -1195,6 +1226,9 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
             // lines growing longer and shallower beat by beat. A bow sized from the AH (until 1.31) grew into a
             // half-circle on a long AH and read as a wave waiting at the bottom of the node.
             avConduct(B, tIn, J.tAvOut, { style: AH < P.AHmin ? 'dashed' : 'solid', atrialId: a.id, beatId: b.id });
+            // the same P down the slow pathway: wavy (decremental), to its own QRS
+            for (const [sId, sA] of slowOf) if (sA === a.id) avConduct(B, tIn, junctionTimes(B, bById.get(sId).qrsOnMs, bById.get(sId).params).tAvOut,
+                { style: 'wavy', atrialId: a.id, beatId: sId, role: 'av-slow' });
         } else if (a.blockedAt === 'AV') {
             avBlock(B, tIn, null, { atrialId: a.id });
         } else if (a.blockedAt === 'intraHis') {
@@ -1253,6 +1287,7 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     }
 
     B.L.intervals = measureIntervals(beats, atrial, pairs, P);
+    for (const iv of B.L.intervals) if (slowOf.has(iv.beatId)) iv.flags.push('dual-slow');
     for (const iv of B.L.intervals) {
         if (retroOf.has(iv.beatId)) iv.VAms = r1(Math.max(0, retroOf.get(iv.beatId).tMs - bById.get(iv.beatId).qrsOnMs));
         // the PR of a pre-excited beat is the P-to-delta interval over the pathway: no AH can be read from it
@@ -1269,7 +1304,8 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     const edgeIv = B.L.intervals.findIndex(i => i.flags.includes('p-at-strip-start'));
     if (edgeIv >= 0) B.note(`Beat ${edgeIv + 1}: its P is marked at the very start of the strip — the P may have begun before the recording; PR not measured.`, 'info', 'p-at-strip-start');
     // Notes — what the drawing is claiming, in words.
-    const PRs = B.L.intervals.map(i => i.PRms).filter(x => x != null);
+    dualNote(B, slowOf);
+    const PRs = B.L.intervals.filter(i => !i.flags.includes('dual-slow')).map(i => i.PRms).filter(x => x != null);
     if (PRs.length && Math.min(...PRs) > 200) {
         // the delay every conducted P carries is the SHORTEST PR (after a pause it recovers to it); the longest is the
         // end of a Wenckebach progression, or the spread of the rhythm, not the first-degree delay
@@ -1283,7 +1319,7 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
         const long = PRs.filter(x => x > 200).length;
         B.note(`${long} of ${PRs.length} PR interval(s) over 200 ms (up to ${Math.round(Math.max(...PRs))} ms) — delay drawn in the AV node (AH).`);
     }
-    const shortPR = B.L.intervals.filter(i => i.AHms != null && i.AHms < P.AHmin);
+    const shortPR = B.L.intervals.filter(i => i.AHms != null && i.AHms < P.AHmin && !i.flags.includes('dual-slow'));
     if (shortPR.length) B.note(`${shortPR.length} beat(s) with PR shorter than PA + HV + AHmin (${P.PA + P.HV + P.AHmin} ms): pre-excitation or a junctional rhythm? AV segment drawn dashed.`, 'caution', 'pr-short');
     if (pattern.twoToOne) B.note('2:1 AV conduction — the level of block (nodal vs infranodal) cannot be told from the surface ECG; drawn at the AV node.', 'info', 'two-to-one-level');
     if (pattern.wenckebach) {
@@ -2324,8 +2360,9 @@ function buildPaced(B, input) {
         } else if (a.blockedAt === 'AV') {
             avBlock(B, tIn, null, { atrialId: a.id });
         } else if (trackOf.has(a.id)) {
-            // preempted: the paced ventricle got there first
-            B.seg([T.av, tIn, 0], [T.av, tIn + P.AHmin, P.blockDepth], { style: 'dashed', terminal: 'block', atrialId: a.id, beatId: trackOf.get(a.id).id, role: 'av-preempted' });
+            // preempted: the paced ventricle got there first — drawn as any P that stopped in the node, solid with
+            // the block bar (1.40: was dashed; the Tratado de ECG draws it solid, and dashed stays concealed conduction)
+            B.seg([T.av, tIn, 0], [T.av, tIn + P.AHmin, P.blockDepth], { style: 'solid', terminal: 'block', atrialId: a.id, beatId: trackOf.get(a.id).id, role: 'av-preempted' });
         } else avBlock(B, tIn, null, { atrialId: a.id });
     }
     for (const b of beats) {
@@ -2496,8 +2533,9 @@ function buildSegmented(input) {
         if (longest < 0 || sg.toMs - sg.fromMs > segs[longest].toMs - segs[longest].fromMs) longest = k;
     });
     out.mechanism = segs[longest].mechanism;
-    // where the mechanism changes: one dashed line through every tier, labelled with what comes next
-    for (let k = 1; k < segs.length; k++) {
+    // where the mechanism changes: one dashed line through every tier, labelled with what comes next —
+    // unless the caller leaves it out (segmentCuts: false, 1.40: a figure that shows the change by its drawing alone)
+    for (let k = 1; k < segs.length && input.segmentCuts !== false; k++) {
         const t = segs[k].fromMs;
         out.paths.push({ id: `cut${k}`, beatId: null, atrialId: null, from: { tier: tiers[0], tMs: t, frac: 0 }, to: { tier: tiers[tiers.length - 1], tMs: t, frac: 1 },
                          style: 'dashed', terminal: 'point', arrow: 'none', curve: 0, label: `→ ${segs[k].label || segs[k].mechanism}`, labelAnchor: 'cut-top', color: null, role: 'segment-cut' });
