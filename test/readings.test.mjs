@@ -215,5 +215,69 @@ section('the manuscript figures are untouched');
     ok(`${okN}/${n} panels draw nothing new (golden.test.mjs holds their exact shape)`, okN === n);
 }
 
+section('the sinus node drawn as given (Cap. 40: SA block, sinus arrest, wandering pacemaker, tachy-brady)');
+{
+    const { synthesizeEcg, expandTimeline } = await import('../synth.js');
+    const { figureMarkers } = await import('../figures.js');
+    const { explicitSinusNode } = await import('../engine.js');
+    const { egmSchedule } = await import('../egm.js');
+    const SNT = ['SN', 'A', 'AV', 'His', 'V'];
+    const ladderOf = (tl, extra = {}) => {
+        const rec = synthesizeEcg(tl);
+        const m = figureMarkers(rec);
+        return { m, L: buildLadder({ beats: m.beats, atrial: m.atrial, mechanism: 'avnodal', tiers: SNT, durationMs: tl.durationMs, ...(m.sn ? { sn: m.sn } : {}), ...extra }) };
+    };
+    // snClock: one sinus clock, SACT 60 → 140 → 180, the 4th discharge does not leave (SA Wenckebach)
+    const tl = { durationMs: 10000, snClock: { cycleMs: 860, firstMs: 240, sact: [60, 140, 180, null], pr: 160 } };
+    const ex = expandTimeline(tl);
+    ok('snClock expands into SN marks, P and QRS', ex.SN.length === 12 && ex.P.length === 9 && ex.QRS.length === 9 && ex.SN.filter(x => !x.exit).length === 3);
+    ok('the expanded timeline is the record\'s truth', JSON.stringify(synthesizeEcg(tl).metadata.truth.SN) === JSON.stringify(ex.SN));
+    const { L } = ladderOf(tl);
+    const sn = L.events.filter(e => e.role === 'sn').map(e => e.tMs), blk = L.events.filter(e => e.role === 'sn-blocked').map(e => e.tMs);
+    ok(`explicit SN: every discharge exactly where given (${sn.slice(0, 4)})`, sn.every((t, i) => Math.abs(t - ex.SN.filter(x => x.exit)[i].t) < 0.1));
+    ok(`explicit SN: the blocked ones too (${blk})`, blk.length === 3 && blk.every((t, i) => t === ex.SN.filter(x => !x.exit)[i].t));
+    const sacts = L.paths.filter(p => p.role === 'sa').map(p => Math.round(p.to.tMs - p.from.tMs));
+    ok(`explicit SN: the SA conduction as given (${sacts.slice(0, 6)})`, sacts.slice(0, 6).join() === '60,140,180,60,140,180');
+    ok('explicit SN: the claim says the node is drawn as marked', L.claims.some(c => c.code === 'sa-block' && /as marked/.test(c.text)));
+    ok('explicitSinusNode: an exit with no P after it is counted, not drawn', explicitSinusNode([{ tMs: 100, exit: true, sact: 60 }], []).unmatched === 1);
+    // the inferred SA Wenckebach (saBlock 1) on the same P: ONE clock for the whole strip, the SA times recovered
+    const t1 = truthMarks('saBlockI');
+    const sp = sinoatrialPattern(t1.atrial, { force: 1 });
+    ok(`type I: one sinus clock of 860 ms (${sp.clock.cycleMs}), the P waves fit it`, Math.abs(sp.clock.cycleMs - 860) <= 1 && sp.clock.fits);
+    ok(`type I: SA times 60/140/180 in every group (${sp.clock.sactMs})`, sp.clock.sactMs.join() === '60,140,180,60,140,180,60,140,180');
+    const sn1 = [...sp.snOf.values(), ...sp.blocked].sort((a, b) => a - b);
+    ok('type I: the discharges, the dropped ones included, are regular', sn1.slice(1).every((t, i) => Math.abs(t - sn1[i] - 860) <= 1));
+    // the type I classic on the surface: the P–P shorten before the pause and the pause is less than two P–P
+    const pp = t1.atrial.slice(1).map((a, i) => a.tMs - t1.atrial[i].tMs);
+    ok(`type I surface: P–P ${pp.slice(0, 3)} shorten, the pause < 2 × the P–P before`, pp[1] < pp[0] && pp[2] < 2 * pp[1]);
+    // persistent 2:1 SA block (snCycleMs): the same ECG as a sinus bradycardia at half the rate, a different ladder
+    const Ps = [330, 1530, 2730, 3930, 5130, 6330, 7530, 8730];
+    const brady = { durationMs: 10000, P: Ps.map(t => ({ t, kind: 'sinus' })), QRS: Ps.map(t => ({ t: t + 160, morph: 'normal' })), flutter: null, af: false };
+    const B0 = ladderOf(brady).L, B2 = ladderOf(brady, { params: { snCycleMs: 600 } }).L;
+    ok('sinus bradycardia: no blocked discharge', !B0.events.some(e => e.role === 'sn-blocked'));
+    const b2 = B2.events.filter(e => e.role === 'sn-blocked').map(e => e.tMs);
+    ok(`2:1 SA block: one blocked discharge in every P–P, on the 600-ms clock (${b2.slice(0, 3)})`, Ps.slice(0, -1).every(t => b2.some(x => Math.abs(x - (t - 60 + 600)) < 1)));
+    ok('2:1 SA block: the same P, QRS and AV drawing as the bradycardia', JSON.stringify(B0.paths.filter(p => p.role === 'av').map(p => [p.from, p.to])) === JSON.stringify(B2.paths.filter(p => p.role === 'av').map(p => [p.from, p.to])));
+    ok('2:1 SA block: named with its fixed ratio', B2.saBlock?.fixedRatio === 2 && B2.claims.some(c => /fixed ratio/.test(c.text)));
+    // wandering pacemaker: the exit site moves the P (inferior → negative in II) and the SN dot; the CS ostium is an atrial focus
+    const wp = { durationMs: 4000, P: [{ t: 300, kind: 'sinus', exitSite: 'superior' }, { t: 1300, kind: 'sinus', exitSite: 'inferior' }, { t: 2300, kind: 'sinus', exitSite: 'cs' }],
+                 QRS: [460, 1460, 2420].map(t => ({ t, morph: 'normal' })), flutter: null, af: false };
+    const W = ladderOf(wp).L;
+    const snF = W.events.filter(e => e.role === 'sn').map(e => e.frac);
+    ok(`exit site: the SN dot high for the superior node, low for the inferior (${snF})`, snF.length === 2 && snF[0] < 0.5 && snF[1] > 0.5);
+    ok('exit site: the coronary sinus P is an atrial focus low in A, no sinus discharge', W.events.some(e => e.role === 'focus-atrial' && e.exitSite === 'cs' && e.frac > 0.5));
+    const wr = synthesizeEcg(wp), II = wr.leads.II, at = (t) => Math.round(t * 500 / 1000);
+    const pPeak = (t0) => { let lo = 0, hi = 0; for (let i = at(t0); i < at(t0 + 90); i++) { lo = Math.min(lo, II[i] - II[at(t0)]); hi = Math.max(hi, II[i] - II[at(t0)]); } return Math.abs(lo) > hi ? lo : hi; };
+    ok(`exit site: the superior P is positive in II, the inferior and the CS ones negative (${[300, 1300, 2300].map(t => pPeak(t).toFixed(2))})`, pPeak(300) > 0.05 && pPeak(1300) < -0.05 && pPeak(2300) < -0.05);
+    const S = egmSchedule({ beats: ladderOf(wp).m.beats, atrial: ladderOf(wp).m.atrial, mechanism: 'avnodal', tiers: SNT, durationMs: 4000 }, { catheters: ['SNE', 'HRA', 'His', 'CS910', 'CS12', 'RVa'] });
+    const first = (t0) => S.deflections.filter(d => d.kind === 'A' && d.tMs > t0 - 30 && d.tMs < t0 + 120 && ['HRA', 'CS910', 'CS12'].includes(d.ch)).sort((a, b) => a.tMs - b.tMs)[0].ch;
+    ok(`exit site: the HRA first from the node, the CS ostium first from the CS (${first(300)}, ${first(2300)})`, first(300) === 'HRA' && first(2300) === 'CS910');
+    // AF over a stretch only (tachy-brady): fibrillatory waves inside the window, none after it
+    const af = synthesizeEcg({ durationMs: 6000, P: [], QRS: [], flutter: null, af: { fromMs: 0, toMs: 3000, amp: 3 } }, { seed: 3 });
+    // the 5–7 Hz f waves against the slow baseline wander: a 40-ms difference passes the first, not the second
+    const sd = (a, b) => { const x = af.leads.V1; const d = []; for (let i = at(a); i < at(b); i++) d.push(x[i] - x[i - 20]); return Math.sqrt(d.reduce((s, v) => s + v * v, 0) / d.length); };
+    ok(`af window: f waves before 3 s, none after (${sd(500, 2500).toFixed(3)} vs ${sd(3500, 5500).toFixed(3)} mV)`, sd(500, 2500) > 4 * sd(3500, 5500));
+}
+
 console.log(`\n${pass} ok, ${fail} fail`);
 process.exit(fail ? 1 : 0);

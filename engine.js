@@ -68,7 +68,70 @@ export const TIERS = DEFAULT_TIERS;
 
 /** His share of HV when the bundle branches are drawn; LBB-trunk share of the rest when fascicles are. */
 export const JUNCTION = Object.freeze({ hisShare: 0.35, lbbShare: 0.4, stubMs: 20, stubDepth: 0.4 });
-export const CONDUCTIONS = Object.freeze([null, 'RBBB', 'LBBB', 'LAFB', 'LPFB', 'RBBB+LAFB', 'RBBB+LPFB']);
+/**
+ * How a supraventricular beat reached the ventricle, per beat: normal (null), a bundle-branch or fascicular block,
+ * or 'AP' — over an accessory pathway (pre-excited: the P conducts down the pathway to the delta wave, and the nodal
+ * wave fuses with it when it arrives after it). Drawn wherever a marked P conducts (sinus / AV conduction, atrial
+ * tachycardia, PVCs, His extrasystoles, sinus with pre-excitation) and in atrial fibrillation.
+ */
+export const CONDUCTIONS = Object.freeze([null, 'RBBB', 'LBBB', 'LAFB', 'LPFB', 'RBBB+LAFB', 'RBBB+LPFB', 'AP']);
+/** What a reader calls each conduction. */
+export const CONDUCTION_LABELS = Object.freeze({ RBBB: 'RBBB', LBBB: 'LBBB', LAFB: 'LAFB', LPFB: 'LPFB', 'RBBB+LAFB': 'RBBB+LAFB',
+                                                 'RBBB+LPFB': 'RBBB+LPFB', AP: 'accessory pathway (pre-excited)' });
+/**
+ * Where a beat that nothing conducted arose, as the reader says it: a junctional focus (the His, or low in the AV
+ * junction when the His is not drawn) or a ventricular one. Unsaid (null), the engine reads it off the QRS: a PVC or
+ * a wide QRS no bundle-branch block explains is ventricular, anything else junctional. Saying it also says that no P
+ * conducted the beat.
+ */
+export const FOCI = Object.freeze([null, 'junctional', 'ventricular']);
+/** What a reader calls each focus. */
+export const FOCUS_LABELS = Object.freeze({ junctional: 'junctional (His)', ventricular: 'ventricular' });
+/** The focus the reader gave a beat, or null. */
+export const focusOf = (b) => (b && (b.focus === 'junctional' || b.focus === 'ventricular') ? b.focus : null);
+/** A beat the reader says conducted over the accessory pathway (a beat that arose at a focus did not). */
+export const overAccessoryPathway = (b) => !!b && b.conduction === 'AP' && b.quality !== 'pvc' && !focusOf(b);
+/**
+ * Where an onset came from, when it was found on the tracing: placed by the reader ('user'), the delineator
+ * ('auto'), the rhythm detector ('engine') or another editor ('imported'). A ladder dot standing on one of these is
+ * measured and drawn open; one the engine worked out ('derived') — or an onset only estimated — is inferred and
+ * drawn filled. Who placed a mark is the editor's business (its handle on the strip says it), not the figure's.
+ */
+export const MEASURED_SOURCES = Object.freeze(new Set(['user', 'auto', 'engine', 'imported']));
+/** A ladder event that stands on an onset found on the tracing: drawn as an open circle. */
+export const isMeasured = (e) => !!e && MEASURED_SOURCES.has(e.source);
+/** Readings in which a marked P conducts to the QRS after it: which P conducted a beat is the reader's to say. */
+export const CHAINED_READINGS = Object.freeze(new Set(['avnodal', 'at', 'pvc', 'hisExtra']));
+/** Readings that draw a beat set over the accessory pathway (`conduction: 'AP'`) over it. */
+export const AP_BEAT_READINGS = Object.freeze(new Set([...CHAINED_READINGS, 'wpw', 'afib', 'afibPre']));
+/**
+ * Readings that draw a beat nothing conducted from its own focus, so a beat's `focus` is drawn: every reading
+ * in which the P or F waves conduct, complete heart block (the escape rhythm), VT and the paced reading. The
+ * circuits (AVNRT, AVRT, PJRT, BBRT, …) and junctional tachycardia draw every beat from the circuit or the focus.
+ */
+export const FOCUS_READINGS = Object.freeze(new Set([...AP_BEAT_READINGS, 'vt', 'avb3', 'flutter', 'paced']));
+/**
+ * A beat conducted from the atria whose atrial activation is not on the tracing: the first QRS of a strip that
+ * starts a PR (or an f/F wave) after the atrium fired. `origin: 'offstrip'` says it outright; the readings in which
+ * the atria conduct also read it so on their own for the leading beat(s) with no atrial mark that could have
+ * conducted them inside the strip. Drawn as ordinary AV conduction from an atrial event at the strip's left edge
+ * (dashed, inferred), never as a junctional focus. The readings whose first beat can arise at a focus by design
+ * (junctional tachycardia, VT, complete block, the paced reading, the circuits) keep their own drawing.
+ */
+export const OFFSTRIP_READINGS = Object.freeze(new Set(['avnodal', 'pvc', 'at', 'hisExtra', 'wpw', 'afib', 'afibPre', 'flutter']));
+/** A beat the reader says was conducted from an atrial activation before the strip (a focus or a PVC says otherwise). */
+export const isOffstrip = (b) => !!b && b.origin === 'offstrip' && !focusOf(b) && b.quality !== 'pvc';
+/**
+ * `origin: 'atrial'`: the reader says this beat was conducted from the atria — from a P, an f wave or an F wave —
+ * whatever the detector called it. It is supraventricular: no focus is drawn, a PVC label is overruled, and a wide
+ * QRS is drawn conducted (aberrant; the branch is the one set in its conduction, if any). In the readings below it
+ * takes the P (or f / F wave) that can cross the AV node; with none on the tracing an atrial event is inferred at the
+ * strip's PR. Elsewhere it means nothing and is ignored: complete AV block (the QRS are escapes), VT (a conducted
+ * beat there is a capture), the paced reading and the circuits (every beat comes from the circuit or the focus).
+ */
+export const ATRIAL_ORIGIN_READINGS = OFFSTRIP_READINGS;
+/** A beat the reader says was conducted from the atria (a focus the reader gave says otherwise). */
+export const isAtrialOrigin = (b) => !!b && b.origin === 'atrial' && !focusOf(b);
 
 /**
  * Make a tier list legal: known ids, anatomic order, A and V always, AV or the
@@ -105,7 +168,7 @@ function tierContext(list) {
 
 /** Stamped into every ladder and every export, so a figure can say which engine drew it. */
 export const ENGINE_NAME = 'laddergram-core';
-export const ENGINE_VERSION = '1.29.0';   // = package.json version (test_versions.mjs)
+export const ENGINE_VERSION = '1.38.1';   // = package.json version (test_versions.mjs)
 /** The plausibility rules (rhythm.js) as their own versioned component — history in rhythm.js and the viewer's js/versions.js. */
 export const PLAUSIBILITY_VERSION = 'P4';
 
@@ -139,6 +202,8 @@ export const DEFAULT_PARAMS = Object.freeze({
     wideQrsMs: 120,  // wide QRS → ventricular (not junctional) origin when unpaired
     fWaveMs: null,   // flutter F–F override; null = fitted from the F waves you mark
     fPhaseMs: null,  // flutter phase override (time of one F wave)
+    fFitted: null,   // 1 = fWaveMs/fPhaseMs are the fit to the F marks, saved with the file: re-fitted from the marks when
+                     // they define a cycle, used as saved when they do not (a file whose marks were lost)
     fibMeanMs: 170,  // AF: mean f–f cycle of the schematic f waves
     concealDepth: 0.5, // how far a concealed retrograde wave penetrates the AV node
     blockDepth: 0.45,  // how far a blocked antegrade wave penetrates the AV node
@@ -151,7 +216,9 @@ export const DEFAULT_PARAMS = Object.freeze({
     AVI: null,         // pacing: AV delay (sensed or paced P → paced QRS); null = from your marks
     PVARP: 250,        // pacing: post-ventricular atrial refractory period (the device ignores a P inside it)
     VRP: 250,          // pacing: ventricular refractory period (the device ignores a QRS inside it)
+    pacingMode: null,  // pacing: the device's behaviour when the reader states it (1 = AAI, 2 = VVI, 3 = DDD); null = read from the paced marks
     saBlock: 0,        // sinoatrial exit block on the SN tier: 0 = none, 1 = type I (SA Wenckebach), 2 = type II
+    snCycleMs: null,   // the sinus node's own cycle when it fires faster than the P waves (persistent 2:1 SA block: no pause to detect)
     preAH: 80,         // pre-excitation: AH of the nodal route that runs beside the pathway (Josephson: AH 55–125 ms)
     afVhMs: 16,        // atriofascicular (Mahaim) tachycardia: QRS onset → retrograde His, up the right bundle (Ozcan 2021: median 16 ms)
     septMs: 30,        // bundle-branch re-entry: QRS onset → the retrograde bundle branch, across the septum
@@ -185,17 +252,19 @@ export const PARAM_INFO = {
     LRI: { kind: 'clinical', label: 'Lower rate interval (empty = from your marks)', unit: 'ms', what: 'the longest the device waits before it paces: the paced-to-paced cycle' },
     AVI: { kind: 'clinical', label: 'AV delay (empty = from your marks)', unit: 'ms', what: 'P (sensed or paced) → paced QRS in a dual-chamber device' },
     PVARP: { kind: 'assumed', label: 'PVARP', unit: 'ms', normal: [200, 350], what: 'after each ventricular event the device ignores atrial activity this long (it is not tracked)' },
+    pacingMode: { kind: 'clinical', label: 'Pacing mode (1 AAI, 2 VVI, 3 DDD; empty = from your marks)', unit: '', what: 'the device behaviour you know (a report, the interrogation): a DDD fully inhibited (AS–VS) has no paced mark to read it from' },
     VRP: { kind: 'assumed', label: 'VRP', unit: 'ms', normal: [200, 300], what: 'after each ventricular event the device ignores ventricular activity this long' },
     preAH: { kind: 'assumed', label: 'AH of the nodal route (pre-excitation)', unit: 'ms', normal: [55, 125], normalOf: 'AH', ref: 'josephson', what: 'P onset + PA + this AH = the His: the nodal wave that fuses with the pre-excited one (the pathway reaches the ventricle first, so the His falls at or after the delta wave)' },
     afVhMs: { kind: 'assumed', needsTier: ['His'], label: 'QRS onset → retrograde His (atriofascicular)', unit: 'ms', ref: 'ozcan2021', what: 'the pathway inserts in the right bundle, so the His is reached up the right bundle shortly after the QRS onset' },
     septMs: { kind: 'assumed', label: 'Transseptal conduction (bundle-branch re-entry)', unit: 'ms', adv: true, what: 'QRS onset → the bundle branch that conducts retrogradely, across the septum' },
     bbrtType: { kind: 'assumed', needsTier: ['RBB'], label: 'Bundle-branch re-entry: 0 = down RBB (LBBB-like), 1 = down LBB (RBBB-like)', unit: '', what: 'which branch is the antegrade limb' },
+    snCycleMs: { kind: 'assumed', needsTier: ['SN'], label: 'Sinus-node cycle (SA block with a fixed ratio)', unit: 'ms', what: 'the node fires every snCycleMs and only some discharges leave it: 2:1 SA block when the P–P is twice this — the same ECG as a sinus bradycardia at half the rate, a different ladder' },
     saBlock: { kind: 'assumed', needsTier: ['SN'], label: 'SA exit block (0 none, 1 type I, 2 type II)', unit: '', what: 'a sinus pause read as a sinus discharge that did not leave the node: type II keeps the sinus cycle (the pause is a multiple of it), type I lengthens the SA conduction before the drop (SA Wenckebach)' },
 };
 
 const ALWAYS = ['SACT', 'PA', 'HV', 'AHmin', 'PRmin', 'PRmax', 'wideQrsMs', 'concealDepth', 'blockDepth'];
 export const MECHANISMS = [
-    { id: 'avnodal', label: 'Sinus / AV conduction (1st-degree, Wenckebach, Mobitz II, 2:1)', params: [...ALWAYS, 'ectopicVA', 'blockBelowHis', 'saBlock'] },
+    { id: 'avnodal', label: 'Sinus / AV conduction (1st-degree, Wenckebach, Mobitz II, 2:1)', params: [...ALWAYS, 'ectopicVA', 'blockBelowHis', 'saBlock', 'snCycleMs'] },
     { id: 'avb3', label: 'Complete (3rd-degree) AV block', params: [...ALWAYS, 'blockBelowHis'] },
     { id: 'hisExtra', label: 'Concealed His extrasystoles (pseudo AV block)', params: [...ALWAYS, 'hPrimeLead'] },
     { id: 'avnrt', label: 'AVNRT — typical / atypical by VA', params: [...ALWAYS, 'VA'] },
@@ -229,8 +298,8 @@ function median(a) {
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 const isWide = (b, P) => (b.qrsWidthMs ?? (b.qrsOffMs - b.qrsOnMs)) >= P.wideQrsMs;
-/** Ventricular origin: a PVC, or a wide QRS nobody explained with a bundle-branch block. */
-const isEctopicLike = (b, P) => b.quality === 'pvc' || (isWide(b, P) && !b.conduction);
+/** Ventricular origin: the focus the reader gave it, else a PVC, or a wide QRS nobody explained with a bundle-branch block. */
+const isEctopicLike = (b, P) => focusOf(b) ? focusOf(b) === 'ventricular' : isAtrialOrigin(b) ? false : (b.quality === 'pvc' || (isWide(b, P) && !b.conduction));
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v)) ? null : +v;
 
 export function resolveParams(params) {
@@ -284,8 +353,8 @@ export function pairAtrialToBeats(beats, atrial, params, { minLeadMs } = {}) {
     // What the reader has said outright is never re-decided: a beat told which P conducted it keeps that P,
     // a beat that says none conducted it is never given one, and a P called blocked conducts nothing.
     const forced = new Map();
-    for (const b of B) if (!b.noConductedP && b.pairedAtrialId && aById.has(b.pairedAtrialId)) forced.set(b.id, b.pairedAtrialId);
-    const alone = new Set(B.filter(b => b.noConductedP).map(b => b.id));
+    for (const b of B) if (!b.noConductedP && !focusOf(b) && b.pairedAtrialId && aById.has(b.pairedAtrialId)) forced.set(b.id, b.pairedAtrialId);
+    const alone = new Set(B.filter(b => b.noConductedP || focusOf(b) || isOffstrip(b)).map(b => b.id));
     // A P named as the one a beat went back up to was activated from below, so it is not available to
     // have conducted anything from above. Reserving it here is what makes that answer mean something.
     const spoken = new Set([
@@ -302,10 +371,12 @@ export function pairAtrialToBeats(beats, atrial, params, { minLeadMs } = {}) {
             if (alone.has(b.id)) { unpairedV.push(b); continue; }
             if (pairs.has(b.id)) continue;
             let best = null;
+            // a beat the reader says went over the pathway has the short PR of pre-excitation
+            const floor = overAccessoryPathway(b) ? Math.min(lo, PR_FLOOR_MS) : lo;
             for (const a of A) {
                 if (claimed.has(a.id)) continue;
                 const lead = b.qrsOnMs - a.tMs;
-                if (lead < lo || lead > hi) continue;
+                if (lead < floor || lead > hi) continue;
                 if (!best || a.tMs > best.tMs) best = a;
             }
             if (!best) { unpairedV.push(b); continue; }
@@ -339,7 +410,9 @@ export function measureIntervals(beats, atrial, pairs, params) {
     const B = beats.slice().sort(byQ);
     return B.map((b, i) => {
         const a = pairs.get(b.id) ? aById.get(pairs.get(b.id)) : null;
-        const PR = a ? r1(b.qrsOnMs - a.tMs) : null;
+        // a detector P at the very start of the strip is where the strip begins, not where the P began: no PR
+        const atEdge = !!a && a.tMs < 20 && a.source !== 'user';
+        const PR = a && !atEdge ? r1(b.qrsOnMs - a.tMs) : null;
         return {
             beatId: b.id,
             RRms: i > 0 ? r1(b.qrsOnMs - B[i - 1].qrsOnMs) : null,
@@ -348,7 +421,7 @@ export function measureIntervals(beats, atrial, pairs, params) {
             HVms: b.params?.HV ?? P.HV,
             VAms: null,
             conduction: b.conduction ?? null,
-            flags: [],
+            flags: atEdge ? ['p-at-strip-start'] : [],
         };
     });
 }
@@ -375,7 +448,10 @@ export function fitFlutter(marks, { minCycle = 160, maxCycle = 350, typical = 25
     let cycle = g0 / n;
     let a = t[0];
     for (let pass = 0; pass < 2; pass++) {
-        const k = t.map(x => Math.round((x - t[0]) / cycle));
+        // each mark's cycle index from the gap to the previous mark (a few cycles at most), not from the first mark:
+        // a cycle estimate a few ms off would misnumber the marks far along the strip
+        const k = [0];
+        for (let i = 1; i < t.length; i++) k.push(k[i - 1] + Math.round((t[i] - t[i - 1]) / cycle));
         if (new Set(k).size < 2) return null;
         const mk = k.reduce((s, v) => s + v, 0) / k.length, mt = t.reduce((s, v) => s + v, 0) / t.length;
         let sxy = 0, sxx = 0;
@@ -383,7 +459,10 @@ export function fitFlutter(marks, { minCycle = 160, maxCycle = 350, typical = 25
         cycle = sxy / sxx;
         a = mt - cycle * mk;
     }
-    const k = t.map(x => Math.round((x - a) / cycle));
+    const k = [0];
+    for (let i = 1; i < t.length; i++) k.push(k[i - 1] + Math.round((t[i] - t[i - 1]) / cycle));
+    const k0 = Math.round((t[0] - a) / cycle);
+    for (let i = 0; i < k.length; i++) k[i] += k0;
     const residualMs = Math.max(...t.map((x, i) => Math.abs(x - (a + k[i] * cycle))));
     return { cycleMs: r1(cycle), phaseMs: r1(a), n: t.length, residualMs: r1(residualMs), rateBpm: Math.round(60000 / cycle) };
 }
@@ -397,7 +476,7 @@ function makeBuilder(mechanism, P, T) {
     const ev = (tier, tMs, frac, o = {}) => {
         const e = { id: 'e' + (ne++), tier, tMs: r1(tMs), frac, style: o.style || 'dot', dir: o.dir || 'ante',
                     role: o.role || '', beatId: o.beatId ?? null, atrialId: o.atrialId ?? null, source: o.source || 'derived',
-                    ...(o.timeHandle ? { timeHandle: o.timeHandle } : {}) };
+                    ...(o.timeHandle ? { timeHandle: o.timeHandle } : {}), ...(o.exitSite ? { exitSite: o.exitSite } : {}) };
         L.events.push(e);
         return e;
     };
@@ -452,8 +531,23 @@ function junctionTimes(B, qrsOn, own = null) {
 
 // Segment builders. Each takes the builder `B` first.
 
+/**
+ * Where in the sinus node complex (or below it) a P leaves, and how high on the SN tier its discharge sits:
+ * the superior node (the head, near the superior vena cava), its middle, the inferior node / low crista
+ * terminalis, or — below the node altogether — the coronary sinus ostium (drawn as an atrial focus low in A).
+ */
+export const EXIT_SITES = Object.freeze({ superior: 0.2, mid: 0.5, inferior: 0.85, cs: null });
+const snFracOf = (a) => (a && a.exitSite && EXIT_SITES[a.exitSite] != null ? EXIT_SITES[a.exitSite] : 0.5);
+
 function sinusEntry(B, a, { sn = true, focus = false, snT = null } = {}) {
     const { P, T } = B;
+    if (a.exitSite === 'cs' && !focus) {
+        // a low atrial (coronary sinus ostium) focus: it starts low in the atrial tier and spreads up and down
+        B.ev('A', a.tMs, 0.75, { style: 'asterisk', role: 'focus-atrial', atrialId: a.id, source: a.source || 'auto', exitSite: 'cs' });
+        B.seg(['A', a.tMs, 0.75], ['A', a.tMs, 0], { atrialId: a.id, role: 'atrium-up', arrow: 'end' });
+        B.seg(['A', a.tMs, 0.75], ['A', a.tMs, 1], { atrialId: a.id, role: 'atrium' });
+        return;
+    }
     if (focus) {
         // an atrial focus: the line starts de novo inside the atrial tier, nothing enters it
         B.ev('A', a.tMs, 0.3, { style: 'asterisk', role: 'focus-atrial', atrialId: a.id, source: a.source || 'auto' });
@@ -466,10 +560,11 @@ function sinusEntry(B, a, { sn = true, focus = false, snT = null } = {}) {
         const own = snT != null && Math.abs(snT - (a.tMs - P.SACT)) > 0.5;
         const h = own ? undefined : { at: 'from', param: 'SACT', atrialId: a.id };
         const t0 = own ? snT : a.tMs - P.SACT;
-        B.ev('SN', t0, 0.5, { role: 'sn', atrialId: a.id, timeHandle: h });
-        B.seg(['SN', t0, 0.5], ['A', a.tMs, 0], { atrialId: a.id, role: 'sa', timeHandle: h });
+        const fr = snFracOf(a);
+        B.ev('SN', t0, fr, { role: 'sn', atrialId: a.id, timeHandle: h, ...(a.exitSite ? { exitSite: a.exitSite } : {}) });
+        B.seg(['SN', t0, fr], ['A', a.tMs, 0], { atrialId: a.id, role: 'sa', timeHandle: h });
     }
-    B.ev('A', a.tMs, 0, { role: 'p', atrialId: a.id, source: a.source || 'auto' });
+    B.ev('A', a.tMs, 0, { role: 'p', atrialId: a.id, source: a.source || 'auto', ...(a.exitSite ? { exitSite: a.exitSite } : {}) });
     B.seg(['A', a.tMs, 0], ['A', a.tMs, 1], { atrialId: a.id, role: 'atrium' });
 }
 
@@ -645,6 +740,179 @@ function apRetro(B, b, tA, { longRP = false } = {}) {
     B.seg(['V', t, 0], ['A', tA, 1], { label: 'AP', color: AP_COLOR, arrow: 'end', style: longRP ? 'wavy' : 'solid', beatId: b.id, role: 'ap' });
 }
 
+// ─── the atrial activation before the strip ─────────────────────────────────
+
+/** The PR an off-strip beat is drawn with when the strip gives none: PA + a typical AH (80 ms, ≥ AH min) + HV. */
+const typicalPR = (P) => P.PA + P.HV + Math.max(P.AHmin, 80);
+
+/**
+ * The AV conduction time a strip shows: the median PR of the beats its P waves conducted (the median FR in flutter,
+ * on the F-wave grid fitted from the marks), else the engine's typical PR (PA + 80 + HV) — always the typical PR in
+ * AF, whose f waves are schematic. A beat over the accessory pathway is no yardstick (its PR is the pathway's), except
+ * in the pre-excitation reading, where every PR is.
+ */
+export function stripConductionMs({ beats = [], atrial = [], mechanism = 'avnodal', params = null, durationMs = null } = {}) {
+    const P = resolveParams(params);
+    const B = beats.slice().sort(byQ), A = atrial.slice().sort(byT);
+    if (mechanism === 'afib' || mechanism === 'afibPre') return typicalPR(P);
+    if (mechanism === 'flutter') {
+        const w = flutterWaves(B, A, P, durationMs);
+        if (!w.F) return typicalPR(P);
+        const { pairs } = pairAtrialToBeats(B.filter(b => !isEctopicLike(b, P)), w.F, P, { minLeadMs: P.PA + P.HV + P.AHmin });
+        const fT = new Map(w.F.map(f => [f.id, f.tMs]));
+        return median(B.filter(b => pairs.has(b.id)).map(b => b.qrsOnMs - fT.get(pairs.get(b.id)))) ?? typicalPR(P);
+    }
+    const wpw = mechanism === 'wpw';
+    const { pairs } = pairAtrialToBeats(wpw ? B : B.filter(b => isAtrialOrigin(b) || b.quality !== 'pvc'), A, P, wpw ? { minLeadMs: PR_FLOOR_MS } : {});
+    const aT = new Map(A.map(a => [a.id, a.tMs]));
+    return median(B.filter(b => pairs.has(b.id) && (wpw || !overAccessoryPathway(b))).map(b => b.qrsOnMs - aT.get(pairs.get(b.id)))) ?? typicalPR(P);
+}
+
+/** How near the strip's start (ms after QRS onset − AV conduction) an atrial event still counts as before it. */
+export const OFFSTRIP_MARGIN_MS = 40;
+
+/**
+ * Where the tracing begins, on the marks' time axis: `input.stripStartMs`, else 0. An editor whose time zero is not
+ * the strip's left edge (Lewis Ladder: zero is the first grid click, so the marks left of it are negative) says it here;
+ * without it a beat at −30 ms would be read as the strip's first and its atrial event clipped to 0, after its QRS.
+ */
+export const stripStartOf = (input) => (input && Number.isFinite(input.stripStartMs) ? input.stripStartMs : 0);
+
+/**
+ * The beats whose atrial activation could have fallen before the strip began: the leading beat(s) whose QRS onset
+ * comes before the strip's AV conduction time (stripConductionMs) plus a small margin, with no atrial mark before
+ * them. Only the first beat(s) of a strip can qualify — a beat in the middle of it never does, in AF and flutter as
+ * in sinus rhythm (where there are no P marks at all, "no mark before it" alone would let every beat in). Empty in
+ * the readings that do not read 'offstrip'.
+ */
+export function offstripCandidates(input = {}) {
+    const mechanism = input.mechanism;
+    if (!OFFSTRIP_READINGS.has(mechanism)) return new Set();
+    const pr = stripConductionMs(input);
+    // in AF and flutter the atrial marks are the waves themselves (schematic, or the F grid): they are not P waves
+    const visible = mechanism === 'afib' || mechanism === 'afibPre' || mechanism === 'flutter' ? [] : (input.atrial || []);
+    const start = stripStartOf(input);
+    const out = new Set();
+    for (const b of (input.beats || []).slice().sort(byQ)) {
+        if (b.qrsOnMs - pr - start > OFFSTRIP_MARGIN_MS) break;
+        if (visible.some(a => a.tMs < b.qrsOnMs)) break;
+        out.add(b.id);
+    }
+    return out;
+}
+
+/**
+ * A beat saved with `origin: 'offstrip'` where it cannot be (the middle of the strip, or with a P before it) is a beat
+ * conducted from the atria: it is read as `origin: 'atrial'`. In the readings that know neither, both are dropped.
+ * Returns the beats (the same objects when nothing changes).
+ */
+export function resolveBeatOrigins(input = {}) {
+    const beats = input.beats || [];
+    const mech = input.mechanism;
+    if (!beats.some(b => b && (b.origin === 'offstrip' || b.origin === 'atrial'))) return beats;
+    const known = OFFSTRIP_READINGS.has(mech);
+    const cand = known ? offstripCandidates(input) : new Set();
+    return beats.map(b => {
+        if (!b || (b.origin !== 'offstrip' && b.origin !== 'atrial')) return b;
+        if (!known) { const { origin, ...rest } = b; return rest; }
+        if (b.origin === 'offstrip' && !cand.has(b.id)) return { ...b, origin: 'atrial' };
+        return b;
+    });
+}
+
+/** What the 'atrial' origin is called, by the mechanism's atrial activity. */
+export function atrialOriginLabel(mechanism) {
+    return mechanism === 'afib' || mechanism === 'afibPre' ? 'atrial (conduzido da FA)'
+        : mechanism === 'flutter' ? 'atrial (conduzido do flutter)' : 'atrial (conduzido da P)';
+}
+
+/**
+ * The Origin choices an editor offers for one QRS — pure, so it can be tested without a page.
+ *   ''           as read (what the engine drew, in brackets)
+ *   'offstrip'   atrial, before the tracing: only for a first beat whose atrial event falls at or before t = 0
+ *   'atrial'     conducted from the atria (P / f / F): in ATRIAL_ORIGIN_READINGS, never on a paced beat
+ *   'junctional' / 'ventricular'  a focus
+ * @param o.beat    the QRS; o.beats, o.atrial, o.mechanism, o.params, o.durationMs the strip; o.ladder the drawing;
+ *                  o.hasHis names the junctional focus
+ * @returns {{ options: {value:string,label:string,title?:string}[], selected: string, asRead: string }}
+ */
+export function beatOriginChoices({ beat, beats = [], atrial = [], mechanism = 'avnodal', params = null, durationMs = null, ladder = null, hasHis = true } = {}) {
+    const mech = RULES[mechanism] ? mechanism : 'avnodal';
+    const ev = (ladder?.events || []).filter(e => e.beatId === beat.id);
+    const drawnFocus = ev.find(e => e.role === 'focus-junctional' || e.role === 'focus-ventricular')?.role;
+    const asRead = drawnFocus === 'focus-ventricular' ? 'ventricular focus' : drawnFocus === 'focus-junctional' ? 'junctional focus'
+        : ev.some(e => e.role === 'p-offstrip') ? 'atrial, antes do traçado' : 'conducted';
+    const devised = beat.origin === 'paced' || beat.origin === 'capture' || beat.origin === 'fusion';
+    const offOk = !devised && OFFSTRIP_READINGS.has(mech) && offstripCandidates({ beats, atrial, mechanism: mech, params, durationMs }).has(beat.id);
+    const atrialOk = !devised && ATRIAL_ORIGIN_READINGS.has(mech);
+    const focus = focusOf(beat);
+    // an 'offstrip' that cannot be (an old file, the middle of the strip) is shown — and drawn — as 'atrial'
+    const origin = beat.origin === 'offstrip' && !offOk ? 'atrial' : beat.origin;
+    const selected = focus || (origin === 'offstrip' && offOk ? 'offstrip' : origin === 'atrial' && atrialOk ? 'atrial' : '');
+    const options = [{ value: '', label: `as read (${asRead})` }];
+    if (offOk) options.push({ value: 'offstrip', label: 'atrial, antes do traçado (não visível)', title: 'Conducted from the atria; the atrial activation fell before the tracing began' });
+    if (atrialOk) options.push({ value: 'atrial', label: atrialOriginLabel(mech), title: 'Conducted from the atria: no focus; a wide QRS is drawn conducted (aberrant)' });
+    options.push({ value: 'junctional', label: hasHis ? 'junctional focus (His)' : 'junctional focus (AV junction)' });
+    options.push({ value: 'ventricular', label: 'ventricular focus' });
+    return { options, selected, asRead };
+}
+
+/**
+ * Which beats are conducted from an atrial activation before the strip: the offstrip candidates (offstripCandidates)
+ * the reader set so — `origin: 'offstrip'`, or `'atrial'` with no wave on the tracing to conduct it — and, read, not
+ * said, the leading run of candidates nothing conducted, while nothing says a beat arose on its own (a focus, a PVC
+ * or a wide QRS no block explains, "no P conducted it", a retrograde P, a paced / capture / fusion beat).
+ * @param beats      sorted by QRS onset
+ * @param conducted  (beat) → true when the reading already conducted it from a mark or a wave
+ * @param cand       offstripCandidates of the strip
+ */
+function offstripBeats(B, beats, conducted, cand = new Set()) {
+    const out = new Set(beats.filter(b => cand.has(b.id) && (isOffstrip(b) || (isAtrialOrigin(b) && !conducted(b)))).map(b => b.id));
+    for (const b of beats) {
+        if (out.has(b.id)) continue;
+        if (conducted(b)) break;
+        if (b.origin || focusOf(b) || b.quality === 'pvc' || b.noConductedP || b.retroAtrialId || isEctopicLike(b, B.P)) break;
+        if (!cand.has(b.id)) break;
+        out.add(b.id);
+    }
+    return out;
+}
+
+/**
+ * A beat the reader says was conducted from the atria (`origin: 'atrial'`) with no P, f or F wave on the tracing
+ * that could have conducted it: the atrial event is inferred at the strip's PR before the QRS (a filled dot, solid —
+ * it is inside the strip), then the AV node, His, branches and ventricle as any conducted beat.
+ */
+function inferredAtrialBeat(B, b, prMs, { wave = 'p' } = {}) {
+    const J = junctionTimes(B, b.qrsOnMs, b.params);
+    const tA = Math.max(0, b.qrsOnMs - prMs);
+    B.ev('A', tA, 0, { style: wave === 'f' ? 'none' : 'dot', role: 'p-inferred', beatId: b.id, source: 'inferred' });
+    B.seg(['A', tA, 0], ['A', tA, 1], { beatId: b.id, role: 'atrium-inferred' });
+    avConduct(B, tA, Math.max(J.tAvOut, tA + 10), { beatId: b.id });
+    hisAndV(B, b);
+}
+
+/**
+ * An off-strip beat: the atrium fired PR before the QRS — before the strip, so it is drawn at the left edge
+ * (t = 0, the PR clipped there), dashed and inferred — then the AV node, His, branches and ventricle as any
+ * conducted beat. `wave` is what the atrial event was: a P ('p'), an f wave ('f', drawn without a dot, as the
+ * f waves are) or an F wave ('F').
+ */
+function offstripBeat(B, b, prMs, { wave = 'p' } = {}) {
+    const J = junctionTimes(B, b.qrsOnMs, b.params);
+    const tA = Math.max(B.stripStartMs ?? 0, b.qrsOnMs - prMs);
+    B.ev('A', tA, 0, { style: wave === 'f' ? 'none' : 'dot', role: 'p-offstrip', beatId: b.id, source: 'inferred' });
+    B.seg(['A', tA, 0], ['A', tA, 1], { beatId: b.id, role: 'atrium-offstrip', style: 'dashed' });
+    avConduct(B, tA, Math.max(J.tAvOut, tA + 10), { beatId: b.id });
+    hisAndV(B, b);
+}
+
+function offstripNote(B, off, wave = 'P') {
+    if (!off.size) return;
+    B.L.offstrip = [...off];
+    B.note(`${off.size} beat(s) conducted from an atrial activation before the strip began (no ${wave} on the tracing): drawn from the strip's left edge (dashed), not as a junctional focus.`, 'info', 'offstrip');
+}
+
 function rrStats(beats) {
     const B = beats.slice().sort(byQ);
     const rr = [];
@@ -663,10 +931,14 @@ function rrStats(beats) {
  *   type I  — every pause shorter than twice the P–P before it and no multiple of the basic one (≤ 1.85 ×):
  *             SA Wenckebach, the exit time grows, the P–P shorten before the drop.
  * The same rule as the rhythm detector's R11 sinoatrialBlock (which adds waveform checks), on the marks.
- * It also places the sinus node for the SN tier: type II on the basic cycle; type I on the one sinus cycle
- * that makes each group whole (the group's span plus its pause is n + 1 cycles, the SA conduction back at
- * its first value after the drop). `force` (1 or 2) draws that type even when the pauses do not say it.
- * @returns {{ kind: 1|2|null, basicMs, pauses: [{ i, ppMs, ratio }], snOf: Map<atrialId, number>, blocked: number[], why } | null}
+ * It also places the sinus node for the SN tier: type II on the basic cycle; type I on ONE sinus clock for the
+ * whole strip — the node fires regularly, the SA conduction grows through each group and one discharge does
+ * not leave. A group's first P carries the shortest SA time (the conduction recovered during the drop), so
+ * from one group start to the next is a whole number of sinus cycles (n conducted + 1 dropped); the clock's
+ * cycle is the fit through every group start, its phase puts the group starts at `sact`. `force` (1 or 2)
+ * draws that type even when the pauses do not say it.
+ * @returns {{ kind: 1|2|null, basicMs, pauses: [{ i, ppMs, ratio }], snOf: Map<atrialId, number>, blocked: number[], why,
+ *            clock: { cycleMs, phaseMs, fits, sactMs[] } | null (type I) } | null}
  */
 export function sinoatrialPattern(atrial, { sact = DEFAULT_PARAMS.SACT, force = 0 } = {}) {
     const A = atrial.filter(a => !isPacedMark(a)).slice().sort(byT);
@@ -699,41 +971,96 @@ export function sinoatrialPattern(atrial, { sact = DEFAULT_PARAMS.SACT, force = 
     if (force === 1 || force === 2) kind = force;
     const snOf = new Map(A.map(a => [a.id, a.tMs - sact]));
     const blocked = [];
+    let clock = null, basicClock = null;
     if (kind === 2) {
         for (const p of pauses) {
             const k = Math.max(2, Math.round(p.ppMs / basic));
             for (let j = 1; j < k; j++) blocked.push(r1(A[p.i].tMs - sact + j * p.ppMs / k));
         }
     } else if (kind === 1) {
-        // groups of conducted discharges, each closed by a pause
-        const ends = pauses.map(p => p.i);
-        let s = 0, lastCycle = basic;
-        for (let g = 0; g <= ends.length; g++) {
-            const e = g < ends.length ? ends[g] : A.length - 1;
-            const closed = g < ends.length;
-            const c = closed ? (A[e + 1].tMs - A[s].tMs) / (e - s + 2) : lastCycle;
-            const S = (i) => A[s].tMs - sact + (i - s) * c;
-            // the SA conduction must grow through the group; otherwise the node is drawn at the plain SA time
-            const sacts = [];
-            for (let i = s; i <= e; i++) sacts.push(A[i].tMs - S(i));
-            const grows = sacts.every((x, k) => x >= sact - 5 && x <= 400 && (k === 0 || x >= sacts[k - 1] - 5));
-            if (grows) for (let i = s; i <= e; i++) snOf.set(A[i].id, r1(S(i)));
-            if (closed) blocked.push(r1(grows ? S(e + 1) : A[e].tMs - sact + pp[e] / 2));
-            if (closed) lastCycle = c;
-            s = e + 1;
-        }
+        // one sinus clock: the index of each discharge counts the conducted P and one dropped discharge per pause
+        const idx = [0];
+        for (let i = 1; i < A.length; i++) idx.push(idx[i - 1] + (long[i - 1] ? 2 : 1));
+        // group starts: the P after each pause (and the first P of the strip, when the first pause gives no
+        // second start to fit with)
+        const starts = pauses.map(p => p.i + 1);
+        let cycle;
+        if (starts.length >= 2) {
+            // least squares through (index, time) of the group starts: the slope is the sinus cycle
+            const xs = starts.map(i => idx[i]), ys = starts.map(i => A[i].tMs);
+            const mx = xs.reduce((a, x) => a + x, 0) / xs.length, my = ys.reduce((a, y) => a + y, 0) / ys.length;
+            const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+            cycle = xs.reduce((a, x, k) => a + (x - mx) * (ys[k] - my), 0) / sxx;
+        } else cycle = (A[starts[0]].tMs - A[0].tMs) / (idx[starts[0]] - idx[0]);
+        // the phase: the group starts at the shortest SA time
+        const phase = starts.reduce((a, i) => a + (A[i].tMs - sact - idx[i] * cycle), 0) / starts.length;
+        const S = (k) => phase + k * cycle;
+        const sacts = A.map((a, i) => a.tMs - S(idx[i]));
+        let fits = sacts.every(x => x >= sact - 15 && x <= 400);
+        for (let i = 1; i < A.length && fits; i++) if (!long[i - 1] && sacts[i] < sacts[i - 1] - 10) fits = false;
+        A.forEach((a, i) => snOf.set(a.id, r1(S(idx[i]))));
+        for (const p of pauses) blocked.push(r1(S(idx[p.i] + 1)));
+        clock = { cycleMs: r1(cycle), phaseMs: r1(phase), fits, sactMs: sacts.map(r1) };
+        basicClock = cycle;
     }
     const fmt = pauses.map(p => `${Math.round(p.ppMs)} ms (${p.ratio}×)`).join(', ');
     const why = kind === 2 ? `sinus pause(s) of ${fmt}, a whole multiple of the basic P–P (${Math.round(basic)} ms): SA exit block type II`
-        : kind === 1 ? `abrupt sinus pause(s) of ${fmt}, shorter than twice the P–P before and no multiple of the basic one (${Math.round(basic)} ms): SA exit block type I (SA Wenckebach)`
+        : kind === 1 ? `abrupt sinus pause(s) of ${fmt}, shorter than twice the P–P before and no multiple of the basic one (${Math.round(basic)} ms): SA exit block type I (SA Wenckebach), the node drawn on one clock of ${Math.round(basicClock)} ms${clock && !clock.fits ? ' — the P waves do not fit one clock with a growing SA conduction: read it with care' : ''}`
         : `sinus pause(s) of ${fmt} that fit neither type of SA exit block`;
-    return { kind, basicMs: Math.round(basic), pauses: pauses.map(p => ({ i: p.i, ppMs: Math.round(p.ppMs), ratio: p.ratio })), snOf, blocked, why };
+    return { kind, basicMs: Math.round(basic), pauses: pauses.map(p => ({ i: p.i, ppMs: Math.round(p.ppMs), ratio: p.ratio })), snOf, blocked, why, clock };
 }
 
 /** A sinus discharge that did not leave the node: a dot on the SN tier and a line that stops inside it. */
-function saExitBlock(B, t) {
-    B.ev('SN', t, 0.5, { role: 'sn-blocked' });
-    B.seg(['SN', t, 0.5], ['SN', t + B.P.SACT * 0.6, 0.95], { terminal: 'block', role: 'sa-block' });
+function saExitBlock(B, t, frac = 0.5) {
+    B.ev('SN', t, frac, { role: 'sn-blocked' });
+    B.seg(['SN', t, frac], ['SN', t + B.P.SACT * 0.6, Math.max(frac + 0.3, 0.95)], { terminal: 'block', role: 'sa-block' });
+}
+
+/**
+ * The sinus node drawn exactly as given: `sn` = [{ tMs | t, exit: true | false, sact? }]. A discharge that exits
+ * is the one of the P at t + sact (or, without sact, the first P after it within 400 ms); one that does not is a
+ * blocked discharge. Nothing is inferred: a P without a discharge is drawn at the plain SA time.
+ * @returns {{ snOf: Map<atrialId, number>, blocked: number[], unmatched: number }}
+ */
+export function explicitSinusNode(sn, atrial, { sact = DEFAULT_PARAMS.SACT } = {}) {
+    const A = atrial.slice().sort(byT);
+    const snOf = new Map(), blocked = [];
+    let unmatched = 0;
+    for (const m of sn.slice().map(x => ({ ...x, tMs: num(x.tMs ?? x.t) })).filter(x => x.tMs != null).sort(byT)) {
+        if (m.exit === false) { blocked.push(r1(m.tMs)); continue; }
+        const want = num(m.sact) != null ? m.tMs + num(m.sact) : null;
+        const free = A.filter(a => !snOf.has(a.id));
+        const hit = want != null ? free.find(a => Math.abs(a.tMs - want) <= DEDUP_MS)
+                                 : free.find(a => a.tMs > m.tMs && a.tMs - m.tMs <= 400);
+        if (hit) snOf.set(hit.id, r1(m.tMs)); else unmatched++;
+    }
+    return { snOf, blocked, unmatched };
+}
+
+/**
+ * A sinus node faster than the P waves (`snCycleMs`): every P keeps its plain SA time, and the discharges of the
+ * same clock that fall between two P waves (and before the first, after the last) did not leave the node.
+ * Persistent 2:1 SA block: the ECG is a sinus bradycardia at half the rate, only the ladder differs.
+ */
+function sinusClockBlocks(atrial, cycle, sact, durationMs) {
+    const A = atrial.filter(a => !isPacedMark(a)).slice().sort(byT);
+    const out = [];
+    if (!A.length || !(cycle >= 200)) return out;
+    for (let i = 0; i < A.length; i++) {
+        const sn = A[i].tMs - sact;
+        const next = i + 1 < A.length ? A[i + 1].tMs - sact : null;
+        const k = next != null ? Math.round((next - sn) / cycle) : 0;
+        for (let j = 1; j < k; j++) out.push(r1(sn + j * (next - sn) / k));
+    }
+    // the same clock beyond the first and the last P, when the P–P says how many discharges each P takes
+    const pp = A.length > 1 ? median(A.slice(1).map((a, i) => a.tMs - A[i].tMs)) : null;
+    const k = pp ? Math.round(pp / cycle) : 0;
+    if (k >= 2) {
+        const first = A[0].tMs - sact, last = A[A.length - 1].tMs - sact;
+        for (let j = 1; j < k && first - j * cycle >= 0; j++) out.push(r1(first - j * cycle));
+        for (let j = 1; j < k && (durationMs == null || last + j * cycle <= durationMs - 20); j++) out.push(r1(last + j * cycle));
+    }
+    return out.sort((a, b) => a - b);
 }
 
 // ─── mechanisms ─────────────────────────────────────────────────────────────
@@ -748,20 +1075,30 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     const { P, T } = B;
     const beats = input.beats.slice().sort(byQ);
     // In VT the delineator's "P onsets" are one per QRS, found in the previous
-    // T wave — noise. Only the P waves the user marks count (as in AF).
-    const atrial = (vt ? input.atrial.filter(a => a.source === 'user') : input.atrial).slice().sort(byT);
+    // T wave — noise. Only the P waves the user marks count (as in AF), and those a caller placed from the
+    // diagnosis on a regular atrial grid (source 'inferred': the dissociated P a report of VT implies).
+    const atrial = (vt ? input.atrial.filter(a => a.source === 'user' || a.source === 'inferred' || a.anchor === 'D') : input.atrial).slice().sort(byT);
     // In VT the wide beat is the dominant one, so the morphology classifier flags
     // the NARROW capture beat as different — width decides there, relative to the
     // run: a capture measured a little wide (T and P overlap) is still clearly
     // narrower than the VT beats around it.
     const wOf = (b) => b.qrsWidthMs ?? (b.qrsOffMs - b.qrsOnMs);
     const medW = median(beats.map(wOf)) ?? 0;
-    const ectopic = vt ? (b) => b.origin !== 'fusion' && b.origin !== 'capture' && isWide(b, P) && !b.conduction && wOf(b) >= 0.85 * medW
-                       : (b) => b.quality === 'pvc' || (excludeWide && isWide(b, P) && !b.conduction);
+    // The VT reading is the reader's: the run's dominant beat is ventricular whatever its width in this lead (the
+    // delineator under-measures a wide QRS in II) and whatever bundle-branch label a supraventricular reading of
+    // the same marks gave it (a report of SVT + RBBB labels every beat). Only a beat set to another focus, a fusion /
+    // capture, or one clearly narrower than the run (a capture) is not.
+    const ectopic = vt ? (b) => focusOf(b) ? focusOf(b) === 'ventricular'
+                                : b.origin !== 'fusion' && b.origin !== 'capture' && !isAtrialOrigin(b) && wOf(b) >= 0.85 * medW
+                       : (b) => !isAtrialOrigin(b) && (b.quality === 'pvc' || (excludeWide && isWide(b, P) && !b.conduction));
 
     const { pairs } = pairAtrialToBeats(beats.filter(b => !ectopic(b)), atrial, P);
     const beatOfA = new Map([...pairs].map(([bId, aId]) => [aId, bId]));
     const bById = new Map(beats.map(b => [b.id, b]));
+    // The first beat(s) whose P fell before the strip began: conducted, drawn from the left edge (not in VT).
+    const prOff = median([...pairs].filter(([bId]) => !overAccessoryPathway(bById.get(bId)))
+        .map(([bId, aId]) => bById.get(bId).qrsOnMs - atrial.find(x => x.id === aId).tMs)) ?? typicalPR(P);
+    const off = vt ? new Set() : offstripBeats(B, beats, (b) => pairs.has(b.id) || ectopic(b), input.offstripOk);
 
     // Retrograde P of an ectopic beat: claim a marked P near qrsOn + ectopicVA.
     const retroOf = new Map();          // beatId → atrial (or {tMs} if derived)
@@ -769,14 +1106,14 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     // A beat the reader has pointed at its own retrograde P: that P is the one it went back up to,
     // whatever the VA parameter would have found, and it is taken before any of them are guessed.
     for (const b of beats) {
-        if (!b.retroAtrialId || pairs.has(b.id)) continue;
+        if (!b.retroAtrialId || pairs.has(b.id) || off.has(b.id) || (!vt && isAtrialOrigin(b))) continue;
         const hit = atrial.find(a => a.id === b.retroAtrialId && !beatOfA.has(a.id));
         if (hit) { claimedRetro.add(hit.id); retroOf.set(b.id, hit); }
     }
     // A beat may carry its own retrograde VA: it is drawn with a retro P even when the ladder conceals
     // them, and concealed (its own value empty) even when the ladder draws them.
     for (const b of beats) {
-        if (pairs.has(b.id) || retroOf.has(b.id)) continue;
+        if (pairs.has(b.id) || retroOf.has(b.id) || off.has(b.id) || (!vt && isAtrialOrigin(b))) continue;
         const va = b.params && 'ectopicVA' in b.params ? b.params.ectopicVA : P.ectopicVA;
         if (va == null) continue;
         const want = b.qrsOnMs + va;
@@ -788,13 +1125,16 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     // AH per conducted P, then the conduction pattern (which decides where a
     // blocked P is drawn: AV node, or His for a Mobitz II pattern).
     const ahOf = new Map();
+    // A beat over the pathway says nothing about the node from its PR: its nodal wave is the assumed one.
     for (const [bId, aId] of pairs) {
-        const a = atrial.find(x => x.id === aId);
-        ahOf.set(aId, bById.get(bId).qrsOnMs - P.HV - (a.tMs + P.PA));
+        const a = atrial.find(x => x.id === aId), b = bById.get(bId);
+        ahOf.set(aId, overAccessoryPathway(b) ? beatParams(B, b).preAH : b.qrsOnMs - P.HV - (a.tMs + P.PA));
     }
-    const AHs = [...ahOf.values()];
-    const AHbase = AHs.length ? Math.min(...AHs) : 0;
-    const ectopicOnsets = beats.filter(b => !pairs.has(b.id)).map(b => b.qrsOnMs);
+    // The AH a blocked P is drawn crossing the node with is read off the measured beats: a beat over the
+    // pathway carries only the assumed nodal AH, so it is no yardstick (unless nothing else conducted).
+    const measuredAHs = [...pairs].filter(([bId]) => !overAccessoryPathway(bById.get(bId))).map(([, aId]) => ahOf.get(aId));
+    const AHs = measuredAHs.length ? measuredAHs : [...ahOf.values()];
+    const ectopicOnsets = beats.filter(b => !pairs.has(b.id) && !off.has(b.id) && (vt || !isAtrialOrigin(b))).map(b => b.qrsOnMs);
     // A P so close to the end that its QRS would fall after the record is not
     // a blocked P — the strip just stops. Enter the node, leave the end open.
     const pairedPR = [...pairs].map(([bId, aId]) => bById.get(bId).qrsOnMs - atrial.find(x => x.id === aId).tMs);
@@ -812,12 +1152,27 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     B.L.conduction = { twoToOne: pattern.twoToOne, wenckebach: pattern.wenckebach, mobitz2: pattern.mobitz2.size,
                        pac: pattern.pac, blocked: pattern.blocked, explained: pattern.explained, maxRunBlocked: pattern.maxRunBlocked ?? 0 };
     // Sinoatrial exit block (SN tier, saBlock 1 or 2): where the node fired for each P, and where it fired in vain
-    const sa = T.hasSN && P.saBlock >= 1 && !atFocus && !vt
-        ? sinoatrialPattern(atrial.filter(a => !claimedRetro.has(a.id)), { sact: P.SACT, force: P.saBlock >= 1.5 ? 2 : 1 }) : null;
-    if (sa) {
+    const sinusP = atrial.filter(a => !claimedRetro.has(a.id));
+    // the sinus node: drawn as given (explicit discharges), on a fixed clock faster than the P (snCycleMs), or
+    // read from the pauses (saBlock)
+    const given = T.hasSN && !atFocus && !vt && input.sn && input.sn.length ? explicitSinusNode(input.sn, sinusP, { sact: P.SACT }) : null;
+    const sa = !given && T.hasSN && P.saBlock >= 1 && !atFocus && !vt
+        ? sinoatrialPattern(sinusP, { sact: P.SACT, force: P.saBlock >= 1.5 ? 2 : 1 }) : null;
+    const clockBlocked = !given && !sa && T.hasSN && !atFocus && !vt && P.snCycleMs != null ? sinusClockBlocks(sinusP, P.snCycleMs, P.SACT, input.durationMs) : null;
+    if (given) {
+        for (const t of given.blocked) saExitBlock(B, t);
+        B.L.saBlock = { kind: null, explicit: true, blocked: given.blocked.length };
+        if (given.unmatched) B.note(`${given.unmatched} sinus discharge(s) marked as exiting have no P after them: not drawn.`, 'caution', 'sn-unmatched');
+    } else if (sa) {
         for (const t of sa.blocked) saExitBlock(B, t);
-        B.L.saBlock = { kind: sa.kind, basicMs: sa.basicMs, pauses: sa.pauses, blocked: sa.blocked.length };
+        B.L.saBlock = { kind: sa.kind, basicMs: sa.basicMs, pauses: sa.pauses, blocked: sa.blocked.length, ...(sa.clock ? { clock: sa.clock } : {}) };
+    } else if (clockBlocked) {
+        for (const t of clockBlocked) saExitBlock(B, t);
+        const pp = sinusP.length > 1 ? median(sinusP.slice(1).map((a, i) => a.tMs - sinusP[i].tMs)) : null;
+        const ratio = pp ? Math.round(pp / P.snCycleMs) : null;
+        B.L.saBlock = { kind: 2, fixedRatio: ratio, snCycleMs: P.snCycleMs, blocked: clockBlocked.length };
     }
+    const snOf = given ? given.snOf : sa ? sa.snOf : null;
 
     for (const a of atrial) {
         if (claimedRetro.has(a.id)) continue;   // drawn by its ectopic beat
@@ -826,20 +1181,24 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
             B.seg(['A', a.tMs, 1], ['A', a.tMs, 0], { atrialId: a.id, role: 'atrium-edge' });
             continue;
         }
-        sinusEntry(B, a, { focus: atFocus, snT: sa ? sa.snOf.get(a.id) : null });
+        sinusEntry(B, a, { focus: atFocus, snT: snOf ? snOf.get(a.id) ?? null : null });
         const tIn = a.tMs;                      // the atrial tier is instantaneous: the AV band starts at P onset (PH)
         if (truncated.has(a.id)) {
             B.seg([T.av, tIn, 0], [T.av, Math.min(input.durationMs, tIn + P.AHmin), 0.4], { terminal: 'open', atrialId: a.id, role: 'av-open' });
+        } else if (beatOfA.has(a.id) && overAccessoryPathway(bById.get(beatOfA.get(a.id)))) {
+            // drawn with its beat, below: over the pathway, and the nodal wave beside it
         } else if (beatOfA.has(a.id)) {
             const b = bById.get(beatOfA.get(a.id));
             const AH = ahOf.get(a.id);
             const J = junctionTimes(B, b.qrsOnMs, b.params);
-            // Bow only inside a Wenckebach run: a curve says "decremental", and
-            // beat-to-beat PR jitter in sinus rhythm is not that.
-            const curve = pattern.wenckeRun.has(a.id) && AH - AHbase >= 20 ? r1((AH - AHbase) * 0.15) : 0;
-            avConduct(B, tIn, J.tAvOut, { style: AH < P.AHmin ? 'dashed' : 'solid', curve, atrialId: a.id, beatId: b.id });
+            // Straight, always: the slope across the AV tier IS the AH, so a Wenckebach run shows itself as
+            // lines growing longer and shallower beat by beat. A bow sized from the AH (until 1.31) grew into a
+            // half-circle on a long AH and read as a wave waiting at the bottom of the node.
+            avConduct(B, tIn, J.tAvOut, { style: AH < P.AHmin ? 'dashed' : 'solid', atrialId: a.id, beatId: b.id });
         } else if (a.blockedAt === 'AV') {
             avBlock(B, tIn, null, { atrialId: a.id });
+        } else if (a.blockedAt === 'intraHis') {
+            intraHisBlock(B, a, tIn, tIn + P.PA + (AHs.length ? median(AHs) : 2 * P.AHmin));
         } else if (a.blockedAt && AHs.length) {
             // Below the node, where the reader says it stopped: cross with the AH of the conducted beats.
             infraHisBlock(B, a, tIn, tIn + P.PA + median(AHs));
@@ -866,7 +1225,14 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
         }
     }
 
+    const aOf = new Map(atrial.map(a => [a.id, a]));
+    const overAp = [], nodeFirst = [];
     for (const b of beats) {
+        if (pairs.has(b.id) && overAccessoryPathway(b)) {
+            const r = preExcitedBeat(B, aOf.get(pairs.get(b.id)), b, { atrialId: pairs.get(b.id) });
+            (r.fused ? overAp : nodeFirst).push(r);
+            continue;
+        }
         if (pairs.has(b.id)) {
             hisAndV(B, b);
             if (b.origin === 'fusion') {
@@ -878,6 +1244,9 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
             }
             continue;
         }
+        if (off.has(b.id)) { offstripBeat(B, b, prOff); continue; }
+        // conducted from the atria, as the reader says, with no P on the tracing at a PR that fits: inferred at the strip's PR
+        if (!vt && isAtrialOrigin(b)) { inferredAtrialBeat(B, b, prOff); continue; }
         const retroTo = retroOf.has(b.id) ? retroOf.get(b.id).tMs : null;
         if (vt ? ectopic(b) : isEctopicLike(b, P)) ventricularFocus(B, b, retroTo);
         else junctionalFocus(B, b, retroTo);
@@ -886,29 +1255,62 @@ function buildAvNodal(B, input, { excludeWide = false, vt = false, atFocus = fal
     B.L.intervals = measureIntervals(beats, atrial, pairs, P);
     for (const iv of B.L.intervals) {
         if (retroOf.has(iv.beatId)) iv.VAms = r1(Math.max(0, retroOf.get(iv.beatId).tMs - bById.get(iv.beatId).qrsOnMs));
+        // the PR of a pre-excited beat is the P-to-delta interval over the pathway: no AH can be read from it
+        if (pairs.has(iv.beatId) && overAccessoryPathway(bById.get(iv.beatId))) iv.AHms = null;
     }
 
-    if (vt) { vtNotes(B, beats, atrial, pairs, ectopic); return; }
+    if (vt) { vtNotes(B, beats, atrial, pairs, ectopic); preExcitedNotes(B, overAp, nodeFirst); return; }
     if (atFocus) {
         B.note('Atrial tachycardia: every atrial activation starts de novo at the focus (asterisk); no line returns from the ventricle to the atrium — a focus, not a circuit.');
     }
+    preExcitedNotes(B, overAp, nodeFirst);
+    offstripNote(B, off);
 
+    const edgeIv = B.L.intervals.findIndex(i => i.flags.includes('p-at-strip-start'));
+    if (edgeIv >= 0) B.note(`Beat ${edgeIv + 1}: its P is marked at the very start of the strip — the P may have begun before the recording; PR not measured.`, 'info', 'p-at-strip-start');
     // Notes — what the drawing is claiming, in words.
     const PRs = B.L.intervals.map(i => i.PRms).filter(x => x != null);
-    if (PRs.length && Math.max(...PRs) > 200) B.note(`1st-degree AV delay: PR up to ${Math.round(Math.max(...PRs))} ms (AH absorbs the delay).`);
+    if (PRs.length && Math.min(...PRs) > 200) {
+        // the delay every conducted P carries is the SHORTEST PR (after a pause it recovers to it); the longest is the
+        // end of a Wenckebach progression, or the spread of the rhythm, not the first-degree delay
+        const lo = Math.round(Math.min(...PRs)), hi = Math.round(Math.max(...PRs));
+        B.note(pattern.wenckebach
+            ? `1st-degree AV delay under the Wenckebach: baseline PR ${lo} ms (the PR after each pause), lengthening to ${hi} ms before the blocked P — delay drawn in the AV node (AH).`
+            : `1st-degree AV delay: PR ${lo === hi ? `${lo}` : `${lo}–${hi}`} ms — delay drawn in the AV node (AH).`);
+    } else if (PRs.length && Math.max(...PRs) > 200 && pattern.wenckebach) {
+        B.note(`Baseline PR ${Math.round(Math.min(...PRs))} ms, lengthening to ${Math.round(Math.max(...PRs))} ms before the blocked P.`);
+    } else if (PRs.length && Math.max(...PRs) > 200) {
+        const long = PRs.filter(x => x > 200).length;
+        B.note(`${long} of ${PRs.length} PR interval(s) over 200 ms (up to ${Math.round(Math.max(...PRs))} ms) — delay drawn in the AV node (AH).`);
+    }
     const shortPR = B.L.intervals.filter(i => i.AHms != null && i.AHms < P.AHmin);
     if (shortPR.length) B.note(`${shortPR.length} beat(s) with PR shorter than PA + HV + AHmin (${P.PA + P.HV + P.AHmin} ms): pre-excitation or a junctional rhythm? AV segment drawn dashed.`, 'caution', 'pr-short');
     if (pattern.twoToOne) B.note('2:1 AV conduction — the level of block (nodal vs infranodal) cannot be told from the surface ECG; drawn at the AV node.', 'info', 'two-to-one-level');
-    if (pattern.wenckebach) B.note(`Progressive AH prolongation before a blocked P (${pattern.wenckebach}×) — Wenckebach (Mobitz I), block drawn in the AV node.`);
+    if (pattern.wenckebach) {
+        const nB = pattern.wenckebach + (pattern.shortEdge || 0);
+        const parts = [];
+        if (pattern.cycles.length) parts.push(`${pattern.cycles.length === 1 ? 'cycle' : 'cycles'} ${pattern.cycles.join(', ')}`);
+        if (pattern.edgeCycles) parts.push(`${pattern.edgeCycles === 1 ? 'one cycle' : `${pattern.edgeCycles} cycles`} cut by the start of the strip`);
+        B.note(`Wenckebach (Mobitz I): ${nB} blocked P, each after a progressive PR prolongation${parts.length ? ` — ${parts.join('; ')}` : ''}. Block drawn in the AV node.`);
+    }
     if (pattern.pac) B.note(`${pattern.pac} premature P without a QRS — non-conducted PAC (blocked in the AV node), not AV block.`);
-    if (pattern.mobitz2.size) B.note(`Blocked P after a constant AH (${pattern.mobitz2.size}×) — Mobitz II pattern, block drawn ${T.hasHis ? 'below the His' : 'at the bottom of the AV junction'}.`);
-    if (sa) B.note(`Sinoatrial exit block, type ${sa.kind === 2 ? 'II' : 'I'} as drawn: ${sa.why}. ${sa.blocked.length} sinus discharge(s) did not leave the node (SN tier); the surface ECG shows only the missing P.`, sa.kind ? 'info' : 'caution', 'sa-block');
-    else if (P.saBlock >= 1 && !T.hasSN) B.note('SA exit block is drawn on the SN tier: add it.', 'caution', 'tier-missing');
-    const nOther = pattern.blocked - pattern.explained;
+    const m2Auto = [...pattern.mobitz2.keys()].filter(id => !atrial.find(a => a.id === id)?.blockedAt).length;
+    if (m2Auto) B.note(`Blocked P after a constant AH (${m2Auto}×) — Mobitz II pattern, block drawn ${T.hasHis ? 'in the His (infranodal)' : 'at the bottom of the AV junction'}.`);
+    if (given) B.note(`The sinus node is drawn as marked: ${given.snOf.size} discharge(s) that left the node, ${given.blocked.length} that did not (SN tier); the surface ECG shows only the P waves.`, 'info', 'sa-block');
+    else if (sa) B.note(`Sinoatrial exit block, type ${sa.kind === 2 ? 'II' : 'I'} as drawn: ${sa.why}. ${sa.blocked.length} sinus discharge(s) did not leave the node (SN tier); the surface ECG shows only the missing P.`, sa.kind ? 'info' : 'caution', 'sa-block');
+    else if (clockBlocked) B.note(`Sinoatrial exit block with a fixed ratio as drawn: the node fires every ${P.snCycleMs} ms and ${B.L.saBlock.fixedRatio ? `1 in ${B.L.saBlock.fixedRatio}` : 'only some'} of its discharges leave it — on the surface the same ECG as a sinus bradycardia at that rate; only the ladder differs.`, 'info', 'sa-block');
+    else if ((P.saBlock >= 1 || P.snCycleMs != null || (input.sn && input.sn.length)) && !T.hasSN) B.note('SA exit block is drawn on the SN tier: add it.', 'caution', 'tier-missing');
+    const byHand = pattern.byHand || [];
+    const nOther = pattern.nGuessed ?? (pattern.blocked - pattern.explained);
+    if (byHand.length) {
+        const LV = { AV: 'in the AV node', intraHis: 'in the His', His: 'below the His' };
+        const where = Object.entries(LV).map(([k, w]) => [byHand.filter(x => x === k).length, w]).filter(([n]) => n).map(([n, w]) => `${n} ${w}`);
+        B.note(`${byHand.length} blocked P drawn where you stopped ${byHand.length === 1 ? 'it' : 'them'}: ${where.join(', ')}.`, 'info', 'p-blocked-by-hand');
+    }
     if (nOther > 0) B.note(`${nOther} P wave(s) without a QRS in the PR window — drawn as blocked in the AV node.`, 'caution', 'p-blocked');
-    const unpaired = beats.filter(b => !pairs.has(b.id));
-    const nJ = unpaired.filter(b => !isEctopicLike(b, P)).length;
-    const nV = unpaired.length - nJ;
+    const unpaired = beats.filter(b => !pairs.has(b.id) && !off.has(b.id) && !isAtrialOrigin(b));
+    const nJ = unpaired.filter(b => !isEctopicLike(b, P) && !focusOf(b)).length;
+    const nV = unpaired.filter(b => isEctopicLike(b, P)).length;
     if (nJ) B.note(`${nJ} narrow QRS without a conducting P — drawn as junctional (${T.hasHis ? 'His-tier' : 'AV-junction'} focus). Mark the P or change the mechanism if that is wrong.`, 'caution', 'unpaired-narrow');
     if (nV) B.note(`${nV} wide / ectopic QRS — drawn as ventricular focus${P.ectopicVA != null ? ` with retrograde VA ${P.ectopicVA} ms` : ' with concealed retrograde conduction'}.`);
 }
@@ -955,7 +1357,10 @@ function classifyConduction(atrial, beatOfA, ahOf, claimedRetro, ectopicOnsets) 
     const mobitz2 = new Map();
     const wenckeRun = new Set();
     let wenckebach = 0, pac = 0, explained = 0;
+    const cycles = [];          // N:(N−1) of each complete Wenckebach cycle (a blocked P before its first conducted P)
+    const edge = [];            // a blocked P whose conducted run starts at the strip's start: a cycle cut by the strip
     const blockedIdx = [];
+    const expl = new Set();   // the blocked P a pattern accounts for
     seq.forEach((s, i) => { if (!s.cond) blockedIdx.push(i); });
     const blocked = blockedIdx.length;
     let maxRunBlocked = 0;
@@ -970,15 +1375,17 @@ function classifyConduction(atrial, beatOfA, ahOf, claimedRetro, ectopicOnsets) 
     const twoToOne = blockedIdx.length >= 2 && blockedIdx.every((i, k) =>
         i > 0 && seq[i - 1].cond && (i + 1 >= seq.length || seq[i + 1].cond) &&
         (k === 0 || i - blockedIdx[k - 1] === 2) && !premature(i));
-    if (twoToOne) return { mobitz2, wenckeRun, wenckebach: 0, pac: 0, twoToOne: true, blocked, explained: blocked, maxRunBlocked };
+    if (twoToOne) return { mobitz2, wenckeRun, wenckebach: 0, pac: 0, twoToOne: true, blocked, explained: blocked, maxRunBlocked, cycles, edgeCycles: 0 };
 
     for (const i of blockedIdx) {
         const t = seq[i].a.tMs;
-        if (ectopicOnsets.some(q => t >= q - 50 && t - q <= 500)) { explained++; continue; }
-        if (premature(i)) { pac++; explained++; continue; }
+        if (ectopicOnsets.some(q => t >= q - 50 && t - q <= 500)) { explained++; expl.add(t); continue; }
+        if (premature(i)) { pac++; explained++; expl.add(t); continue; }
         const run = [], runIds = [];
-        for (let j = i - 1; j >= 0 && seq[j].cond; j--) { run.unshift(seq[j].ah); runIds.unshift(seq[j].a.id); }
-        if (run.length < 2) continue;
+        let j = i - 1;
+        for (; j >= 0 && seq[j].cond; j--) { run.unshift(seq[j].ah); runIds.unshift(seq[j].a.id); }
+        const fromStart = j < 0;
+        if (run.length < 2) { if (fromStart && run.length) edge.push(i); continue; }
         const after = seq[i + 1]?.cond ? seq[i + 1].ah : null;
         // longest monotonic tail ending at the block
         let k = run.length - 1;
@@ -986,16 +1393,28 @@ function classifyConduction(atrial, beatOfA, ahOf, claimedRetro, ectopicOnsets) 
         const tail = run.slice(k), tailIds = runIds.slice(k);
         const rise = tail[tail.length - 1] - tail[0];
         if (tail.length >= 2 && rise >= 30 && (after == null || after <= tail[tail.length - 1] - 20)) {
-            wenckebach++; explained++; tailIds.forEach(id => wenckeRun.add(id));
+            wenckebach++; explained++; expl.add(t); tailIds.forEach(id => wenckeRun.add(id));
+            if (!fromStart) cycles.push(`${run.length + 1}:${run.length}`);
+            else edge.push(-1);   // counted, its ratio unknown: the cycle began before the strip
             continue;
         }
         const spread = Math.max(...run) - Math.min(...run);
         if (spread <= 15 && (after == null || Math.abs(after - median(run)) <= 15)) {
             mobitz2.set(seq[i].a.id, median(run));
-            explained++;
+            explained++; expl.add(t);
         }
     }
-    return { mobitz2, wenckeRun, wenckebach, pac, twoToOne: false, blocked, explained, maxRunBlocked };
+    // a block after a run too short to show the progression, at the strip's start, in a strip of Wenckebach cycles:
+    // the same block, its cycle cut by the start of the strip
+    const shortEdge = edge.filter(i => i >= 0);
+    const edgeCycles = wenckebach ? edge.length : 0;
+    if (wenckebach) explained += shortEdge.length;
+    // the blocked P no pattern accounts for: one the reader stopped by hand says where it stopped, the rest are guesses
+    if (wenckebach) shortEdge.forEach(i => expl.add(seq[i].a.tMs));
+    const unexplained = blockedIdx.map(i => seq[i].a).filter(a => !expl.has(a.tMs));
+    return { mobitz2, wenckeRun, wenckebach, pac, twoToOne: false, blocked, explained, maxRunBlocked, cycles, edgeCycles, shortEdge: wenckebach ? shortEdge.length : 0,
+             byHand: blockedIdx.map(i => seq[i].a).filter(a => a.blockedAt).map(a => a.blockedAt),
+             nGuessed: unexplained.filter(a => !a.blockedAt).length };
 }
 
 /** A P that crosses the node and the His (H recorded at tH) and dies just below it; without a His tier, low in the node. */
@@ -1005,7 +1424,24 @@ function infraHisBlock(B, a, tIn, tH) {
         avConduct(B, tIn, tH, { atrialId: a.id });
         B.link(tH, T.av, 1, 'His', 0, { atrialId: a.id });
         B.seg(['His', tH, 0], ['His', tH + 15, 1], { atrialId: a.id, role: 'his' });
-        B.seg(['V', tH + 15, 0], ['V', tH + 30, 0.18], { terminal: 'block', atrialId: a.id, role: 'his-block' });
+        if (T.hasBB) {
+            // with the bundle tiers drawn, below the His means both branches: the wave stops in each (in a RBBB the
+            // left bundle is the one that failed — the right one never conducted)
+            const o = { atrialId: a.id };
+            B.link(tH + 15, 'His', 1, 'LBB', 0, o);
+            B.seg(['RBB', tH + 15, 0], ['RBB', tH + 35, 0.4], { ...o, terminal: 'block', role: 'his-block' });
+            B.seg(['LBB', tH + 15, 0], ['LBB', tH + 35, 0.4], { ...o, terminal: 'block', role: 'his-block' });
+        } else B.seg(['V', tH + 15, 0], ['V', tH + 30, 0.18], { terminal: 'block', atrialId: a.id, role: 'his-block' });
+    } else B.seg([T.av, tIn, 0], [T.av, tH, 0.95], { terminal: 'block', atrialId: a.id, role: 'av-block-low' });
+}
+
+/** Intra-Hisian block: the P crosses the node and dies inside the His bundle (as the Mobitz II reading draws it). */
+function intraHisBlock(B, a, tIn, tH) {
+    const { T, P } = B;
+    if (T.hasHis) {
+        avConduct(B, tIn, tH, { atrialId: a.id });
+        B.link(tH, T.av, 1, 'His', 0, { atrialId: a.id });
+        B.seg(['His', tH, 0], ['His', tH + P.HV * 0.5, 0.5], { terminal: 'block', atrialId: a.id, role: 'his-block' });
     } else B.seg([T.av, tIn, 0], [T.av, tH, 0.95], { terminal: 'block', atrialId: a.id, role: 'av-block-low' });
 }
 
@@ -1033,8 +1469,10 @@ function buildAvb3(B, input) {
     const { med: rr } = rrStats(beats);
     const aRate = median(pp), vRate = rr;
     B.note(`AV dissociation: atrial ${aRate ? Math.round(60000 / aRate) : '—'} /min, ventricular ${vRate ? Math.round(60000 / vRate) : '—'} /min; block drawn ${infra ? 'below the His' : 'in the AV node'}.`);
-    if (nJ) B.note(`${nJ} narrow escape beat(s) drawn as junctional (${T.hasHis ? 'His-tier' : 'AV-junction'} focus).`);
-    if (nV) B.note(`${nV} wide escape beat(s) drawn as ventricular focus.`);
+    // read off the width unless the reader gave a focus, and then the width is not what decided it
+    const given = beats.some(focusOf);
+    if (nJ) B.note(`${nJ} ${given ? '' : 'narrow '}escape beat(s) drawn as junctional (${T.hasHis ? 'His-tier' : 'AV-junction'} focus).`);
+    if (nV) B.note(`${nV} ${given ? '' : 'wide '}escape beat(s) drawn as ventricular focus.`);
     if (!atrial.length) B.note('No P waves marked — add them (Add P, then "Repeat every … ms") to show the dissociated atrial rhythm.', 'caution', 'no-p');
 }
 
@@ -1057,13 +1495,22 @@ function initiatingEntry(B, b0, atrial) {
  * (wavy): typical = slow antegrade / fast retrograde; a long VA flips it.
  * With the AV fast / AV slow tiers each limb lives in its own band.
  */
+/**
+ * The VA of one beat of a re-entry: the strip's VA, unless the reader moved this beat's retrograde P (a 'user' mark
+ * named retroP for this beat by the atrial anchoring, anchor.js) — then that P is where the wave reached the atrium.
+ */
+function beatVA(b, atrial, VA) {
+    const a = (atrial || []).find(x => x && x.role === 'retroP' && x.source === 'user' && x.beatId === b.id);
+    return a ? a.tMs - b.qrsOnMs : VA;
+}
+
 function buildAvnrt(B, input) {
     const { P, T } = B;
     const beats = input.beats.slice().sort(byQ);
     const VA = Math.max(P.VA, 10 - P.HV);
     if (!beats.length) return;
     const { med: rr } = rrStats(beats);
-    const tops = beats.map(b => b.qrsOnMs + VA);              // retro P onsets
+    const tops = beats.map(b => b.qrsOnMs + beatVA(b, input.atrial, VA));   // retro P onsets (a P you moved: yours)
     const lows = beats.map(b => junctionTimes(B, b.qrsOnMs, b.params).tAvOut);
     const antegrade = beats.map((b, i) => lows[i] - (i > 0 ? tops[i - 1] : NaN));
     const medAnte = median(antegrade.filter(Number.isFinite)) ?? (rr ? rr - VA - P.HV : 250);
@@ -1123,7 +1570,7 @@ function buildAvrt(B, input, { pjrt = false } = {}) {
     if (!beats.length) return;
     const VA = P.VA;
     const { med: rr } = rrStats(beats);
-    const tA = beats.map(b => b.qrsOnMs + Math.max(VA, P.apVdelay + 10));
+    const tA = beats.map(b => b.qrsOnMs + Math.max(beatVA(b, input.atrial, VA), P.apVdelay + 10));
     const lows = beats.map(b => junctionTimes(B, b.qrsOnMs, b.params).tAvOut);
     const ah = beats.map((b, i) => i > 0 ? lows[i] - (tA[i - 1] + P.apToAV) : NaN);
     const medAH = median(ah.filter(Number.isFinite)) ?? 150;
@@ -1154,7 +1601,8 @@ function buildAfib(B, input, { preExcited = false } = {}) {
     const { P } = B;
     // pre-excited AF: a wide QRS is a ventricle reached over the pathway (fast, not decremental — the f wave
     // that reaches it is the latest one apAnteMs before the delta wave), a narrow one over the node
-    const overAp = (b) => preExcited && b.quality !== 'pvc' && (b.preExcited ?? isWide(b, P));
+    // A beat the reader set over the pathway is drawn over it in any AF; one given a bundle-branch block went over the node.
+    const overAp = (b) => overAccessoryPathway(b) || (preExcited && b.quality !== 'pvc' && !focusOf(b) && (b.preExcited ?? (isWide(b, P) && !b.conduction)));
     const beats = input.beats.slice().sort(byQ);
     if (!beats.length) return;
     const rnd = lcg(1234);
@@ -1166,7 +1614,8 @@ function buildAfib(B, input, { preExcited = false } = {}) {
     const used = new Map();              // f index → beat
     let last = -1;
     for (const b of beats) {
-        if (!overAp(b) && isEctopicLike(b, P)) continue;
+        // a beat the reader gave a focus arose there, not from an f wave (no marked P conducts in AF, so `noConductedP` says nothing here)
+        if (focusOf(b) || isOffstrip(b) || (!overAp(b) && isEctopicLike(b, P))) continue;
         const J = junctionTimes(B, b.qrsOnMs, b.params);
         const latest = overAp(b) ? b.qrsOnMs - P.apAnteMs : J.tAvOut - P.AHmin - P.PA;
         let k = -1;
@@ -1175,6 +1624,8 @@ function buildAfib(B, input, { preExcited = false } = {}) {
         used.set(k, b); last = k;
     }
     const conducted = new Set([...used.values()].map(b => b.id));
+    // the first beat(s) whose f wave fell before the strip began
+    const off = offstripBeats(B, beats, (b) => conducted.has(b.id) || overAp(b), input.offstripOk);
     f.forEach((t, i) => {
         B.ev('A', t, 0, { style: 'none', role: 'f' });
         B.seg(['A', t, 0], ['A', t, 1], { role: 'atrium' });
@@ -1192,9 +1643,12 @@ function buildAfib(B, input, { preExcited = false } = {}) {
     for (const b of beats) {
         if (conducted.has(b.id) && overAp(b)) vTier(B, b);
         else if (conducted.has(b.id)) hisAndV(B, b);
+        else if (off.has(b.id)) offstripBeat(B, b, typicalPR(P), { wave: 'f' });
+        else if (isAtrialOrigin(b)) inferredAtrialBeat(B, b, typicalPR(P), { wave: 'f' });
         else if (isEctopicLike(b, P)) ventricularFocus(B, b, null);
         else junctionalFocus(B, b, null);
     }
+    offstripNote(B, off, 'f wave');
     B.L.intervals = measureIntervals(beats, [], new Map(), P);
     const { med } = rrStats(beats);
     if (preExcited) {
@@ -1209,6 +1663,149 @@ function buildAfib(B, input, { preExcited = false } = {}) {
     B.note(`Atrial fibrillation: f waves are SCHEMATIC (fixed seed, mean f–f ${P.fibMeanMs} ms) — only the pattern "one conducts, the rest are concealed in the AV node" is meaningful. Ventricular response ${med ? Math.round(60000 / med) : '—'} /min (median RR).`);
 }
 
+/** Which atrial marks are F waves the reader (or the rhythm detector) placed: the ones a flutter cycle is fitted to. */
+export const isFlutterMark = (a) => !!a && (a.source === 'user' || a.source === 'engine');
+/** An atrial mark placed on the flutter grid by arithmetic (not found on the tracing): regenerated, never fitted to. */
+export const isInferredF = (a) => !!a && a.source === 'inferred' && a.role === 'F';
+
+/**
+ * The F waves of a flutter strip: the cycle and phase from the parameters, or fitted from the F onsets marked
+ * (fitFlutter, ≥ 2 marks); F = null when neither gives them. Parameters saved as the fit (`fFitted`) yield to a
+ * fit of the marks in hand, and stand in for it when the marks no longer define a cycle.
+ * Each F carries the id of the atrial mark on its slot (a mark you placed, one the detector found on the grid, or
+ * an inferred one materialised by materializeFlutter), so a QRS can name it as the wave that conducted it.
+ */
+export function flutterGrid(beats, atrial, P, durationMs) {
+    // the F onsets you marked, and the ones the rhythm detector placed (source 'engine') until you remove them
+    const marks = atrial.filter(isFlutterMark);
+    let cyc, phase, fit = null;
+    const fitted = P.fFitted ? fitFlutter(marks) : null;
+    if (P.fWaveMs != null && !fitted) {
+        cyc = Math.max(120, P.fWaveMs);
+        phase = P.fPhaseMs ?? (marks[0] || atrial[0])?.tMs ?? null;
+    } else {
+        fit = fitted || fitFlutter(marks);
+        if (fit) { cyc = fit.cycleMs; phase = (P.fFitted ? null : P.fPhaseMs) ?? fit.phaseMs; }
+    }
+    if (!cyc || phase == null) return { marks, fit, cyc: cyc ?? null, phase: phase ?? null, F: null };
+    const tEnd = durationMs ?? ((beats.length ? beats[beats.length - 1].qrsOffMs : phase) + 300);
+    const tStart = Math.max(0, (beats.length ? beats[0].qrsOnMs : phase) - 1000);
+    let t = phase;
+    while (t - cyc >= tStart) t -= cyc;
+    const tol = FLUTTER_SLOT_REL * cyc;
+    // the marks that can sit on a slot: yours and the detector's, the inferred F, and a found wave set on the grid (role F)
+    const onGrid = atrial.filter(a => isFlutterMark(a) || a.role === 'F');
+    const taken = new Set();
+    const F = [];
+    for (let k = 0; t < tEnd; t += cyc, k++) {
+        const best = onGrid.filter(a => !taken.has(a.id) && Math.abs(a.tMs - t) <= tol)
+            .sort((a, b) => (isFlutterMark(b) - isFlutterMark(a)) || (Math.abs(a.tMs - t) - Math.abs(b.tMs - t)))[0];
+        if (best) taken.add(best.id);
+        F.push(best ? { id: best.id, tMs: r1(t), source: best.source || 'auto', mark: true } : { id: 'F' + k, tMs: r1(t), source: 'derived' });
+    }
+    return { marks, fit, cyc, phase, F };
+}
+/** A mark within this share of the F–F cycle of a grid slot is that slot's F wave. */
+const FLUTTER_SLOT_REL = 0.3;
+const flutterWaves = flutterGrid;
+
+/**
+ * The flutter grid as atrial marks: every F wave of the fitted (or set) cycle becomes a mark, so it can be drawn,
+ * selected, named as the wave that conducted a QRS and saved. Your F marks (and the detector's) stay as they are,
+ * tagged role 'F'; a found 'P' that sits on a slot becomes that F wave (role 'F', still measured); every empty slot
+ * gets an inferred F (source 'inferred', role 'F'), keeping the id of the inferred F that was there before so a QRS
+ * paired with it stays paired. Found 'P' off the grid, and waves inferred halfway for 2:1, are dropped (in flutter
+ * they are T waves or noise; the engine never drew them). Without a grid the inferred F are removed and nothing else changes.
+ * @returns {{ atrial, cycleMs, phaseMs, fit, inferred: number }}
+ */
+export function materializeFlutter({ beats = [], atrial = [], params = null, durationMs = null } = {}) {
+    const P = resolveParams(params);
+    const B = beats.slice().sort(byQ);
+    const prev = atrial.filter(isInferredF);
+    const rest = atrial.filter(a => !isInferredF(a)).slice().sort(byT);
+    const g = flutterGrid(B, rest, P, durationMs);
+    if (!g.F) return { atrial: rest.map(a => ({ ...a })), cycleMs: null, phaseMs: null, fit: g.fit, inferred: 0 };
+    const tol = FLUTTER_SLOT_REL * g.cyc;
+    const onSlot = new Set(g.F.filter(f => f.mark).map(f => f.id));
+    // (a wave inferred halfway for 2:1, role 'mid', gives way to the grid's own F)
+    const kept = rest.filter(a => isFlutterMark(a) || onSlot.has(a.id)).map(a => ({ ...a, role: 'F' }));
+    const used = new Set(kept.map(a => a.id));
+    const ids = new Set(atrial.map(a => a.id));
+    let seq = 0;
+    const freshId = () => { let id; do id = `fi${seq++}`; while (ids.has(id)); ids.add(id); return id; };
+    const inferred = [];
+    for (const f of g.F) {
+        if (f.mark) continue;
+        if (f.tMs < 0 || (durationMs != null && f.tMs > durationMs)) continue;
+        const old = prev.filter(a => !used.has(a.id) && Math.abs(a.tMs - f.tMs) <= tol).sort((a, b) => Math.abs(a.tMs - f.tMs) - Math.abs(b.tMs - f.tMs))[0];
+        const id = old ? old.id : freshId();
+        used.add(id);
+        inferred.push({ ...(old || {}), id, tMs: Math.round(f.tMs), source: 'inferred', role: 'F' });
+    }
+    return { atrial: [...kept, ...inferred].sort(byT), cycleMs: r1(g.cyc), phaseMs: r1(g.phase), fit: g.fit, inferred: inferred.length };
+}
+
+/**
+ * The atrial wave hidden halfway (2:1): when the atrial marks are one per QRS on a regular rhythm and the reading
+ * says the atria beat twice per QRS (2:1 AV block, atrial tachycardia with 2:1 block), one inferred mark midway
+ * between consecutive found ones — usually hidden in the QRS or the T. Inferred, never measured (source 'inferred',
+ * role 'mid'); the ones already there are kept (and their ids), so a call is idempotent.
+ * @returns {{ atrial, added: number }} added = 0 when the marks are not one per QRS on a regular rhythm
+ */
+export function inferMidwayAtrial({ beats = [], atrial = [], durationMs = null } = {}) {
+    const B = beats.slice().sort(byQ);
+    const prev = atrial.filter(a => a.source === 'inferred' && a.role === 'mid');
+    const found = atrial.filter(a => !(a.source === 'inferred' && a.role === 'mid')).slice().sort(byT);
+    const keep = { atrial: found.map(a => ({ ...a })), added: 0 };
+    const rr = B.slice(1).map((b, i) => b.qrsOnMs - B[i].qrsOnMs);
+    const rrMed = median(rr);
+    if (B.length < 3 || !rrMed) return keep;
+    const regular = rr.filter(x => Math.abs(x - rrMed) <= Math.max(0.12 * rrMed, 60)).length >= 0.8 * rr.length;
+    // one wave per QRS cycle: as many found waves as QRS (± 1), their cycle about the RR
+    const pp = found.slice(1).map((a, i) => a.tMs - found[i].tMs), ppMed = median(pp);
+    const onePerQrs = found.length >= 2 && Math.abs(found.length - B.length) <= 1 && ppMed && Math.abs(ppMed - rrMed) <= 0.15 * rrMed;
+    // not (or no longer) one wave per QRS on a regular rhythm: nothing inferred, and the ones inferred before go
+    if (!regular || !onePerQrs) return { atrial: found.map(a => ({ ...a })), added: 0 };
+    const half = ppMed / 2, tol = 0.2 * ppMed;
+    const want = [];
+    for (let i = 0; i < found.length; i++) {
+        const t = i === 0 ? found[0].tMs - half : (found[i - 1].tMs + found[i].tMs) / 2;
+        want.push(t);
+    }
+    want.push(found[found.length - 1].tMs + half);
+    const ids = new Set(atrial.map(a => a.id)), used = new Set();
+    let seq = 0;
+    const freshId = () => { let id; do id = `mi${seq++}`; while (ids.has(id)); ids.add(id); return id; };
+    const out = [];
+    for (const t0 of want) {
+        const t = Math.round(t0);
+        if (t < 20 || (durationMs != null && t > durationMs - 20)) continue;
+        if (found.some(a => Math.abs(a.tMs - t) <= tol)) continue;      // a wave was found there
+        const old = prev.find(a => !used.has(a.id) && Math.abs(a.tMs - t) <= tol);
+        const id = old ? old.id : freshId();
+        used.add(id);
+        out.push({ ...(old || {}), id, tMs: t, source: 'inferred', role: 'mid' });
+    }
+    return { atrial: [...found.map(a => ({ ...a })), ...out].sort(byT), added: out.length };
+}
+
+/**
+ * The atrial waves a QRS can name as the one that conducted it (the editor's "From" list): every atrial mark before the
+ * QRS onset within 1200 ms — in flutter the F waves of the grid, inferred ones included — newest last.
+ * @returns [{ value: atrialId, label, tMs, inferred }]  label "F at X ms · FR Y" (flutter / an F mark) or "the P at X ms · PR Y"
+ */
+export function conductingChoices({ beat, atrial = [], mechanism = null } = {}) {
+    if (!beat) return [];
+    return atrial.filter(a => a.tMs < beat.qrsOnMs && beat.qrsOnMs - a.tMs <= 1200).slice().sort(byT).map(a => {
+        const d = Math.round(beat.qrsOnMs - a.tMs), inf = a.source === 'inferred';
+        const label = mechanism === 'flutter' || a.role === 'F' ? `F at ${Math.round(a.tMs)} ms · FR ${d}` : `the P at ${Math.round(a.tMs)} ms · PR ${d}`;
+        return { value: a.id, label: label + (inf ? ' (inferred)' : ''), tMs: a.tMs, inferred: inf };
+    });
+}
+
+/** The one-line note for an atrial wave inferred halfway through the cycle (2:1). */
+export const MIDWAY_NOTE = 'onda atrial inferida no meio do ciclo (2:1): escondida no QRS/T';
+
 /**
  * Atrial flutter: regular F waves. The cycle and phase come from the F-wave
  * onsets the user marked (fitFlutter, ≥ 2 marks) unless overridden in the
@@ -1218,47 +1815,42 @@ function buildFlutter(B, input) {
     const { P } = B;
     const beats = input.beats.slice().sort(byQ);
     const atrial = input.atrial.slice().sort(byT);
-    // the F onsets you marked, and the ones the rhythm detector placed (source 'engine') until you remove them
-    const marks = atrial.filter(a => a.source === 'user' || a.source === 'engine');
-    let cyc, phase, fit = null;
-    if (P.fWaveMs != null) {
-        cyc = Math.max(120, P.fWaveMs);
-        phase = P.fPhaseMs ?? (marks[0] || atrial[0])?.tMs ?? null;
-    } else {
-        fit = fitFlutter(marks);
-        if (fit) { cyc = fit.cycleMs; phase = P.fPhaseMs ?? fit.phaseMs; }
-    }
+    const { marks, fit, cyc, phase, F } = flutterWaves(beats, atrial, P, input.durationMs);
     B.L.flutter = { fit, marks: marks.length, cycleMs: cyc ?? null, phaseMs: phase ?? null };
-    if (!cyc || phase == null) {
-        for (const b of beats) (isEctopicLike(b, P) ? ventricularFocus(B, b, null, { retro: false }) : hisAndV(B, b));
+    if (!F) {
+        for (const b of beats) {
+            if (isEctopicLike(b, P)) ventricularFocus(B, b, null, { retro: false });
+            else if (focusOf(b) === 'junctional') junctionalFocus(B, b, null, { retro: false });
+            else hisAndV(B, b);
+        }
         B.L.intervals = measureIntervals(beats, [], new Map(), P);
         B.note(`Atrial flutter: mark the onset of at least two F waves (${marks.length} marked) — the cycle and every other F wave are then computed.`, 'caution', 'flutter-marks');
         return;
     }
-    const tEnd = input.durationMs ?? ((beats.length ? beats[beats.length - 1].qrsOffMs : phase) + 300);
-    const tStart = Math.max(0, (beats.length ? beats[0].qrsOnMs : phase) - 1000);
-    let t = phase;
-    while (t - cyc >= tStart) t -= cyc;
-    const F = [];
-    for (let k = 0; t < tEnd; t += cyc, k++) F.push({ id: 'F' + k, tMs: r1(t), source: 'derived' });
 
     const { pairs } = pairAtrialToBeats(beats.filter(b => !isEctopicLike(b, P)), F, P,
         { minLeadMs: P.PA + P.HV + P.AHmin });
     const beatOfF = new Map([...pairs].map(([b, f]) => [f, b]));
     const bById = new Map(beats.map(b => [b.id, b]));
     for (const f of F) {
-        B.ev('A', f.tMs, 0, { role: 'F', atrialId: f.id });
+        // an F on a mark carries the mark's source: hollow where the tracing shows it, filled where the grid put it
+        B.ev('A', f.tMs, 0, { role: 'F', atrialId: f.id, ...(f.mark ? { source: f.source } : {}) });
         B.seg(['A', f.tMs, 0], ['A', f.tMs, 1], { atrialId: f.id, role: 'atrium' });
         if (beatOfF.has(f.id)) {
             const b = bById.get(beatOfF.get(f.id));
             avConduct(B, f.tMs, junctionTimes(B, b.qrsOnMs, b.params).tAvOut, { atrialId: f.id, beatId: b.id });
         } else avBlock(B, f.tMs, 0.3, { atrialId: f.id });
     }
+    const frOff = median([...pairs].map(([bId, fId]) => bById.get(bId).qrsOnMs - F.find(x => x.id === fId).tMs)) ?? typicalPR(P);
+    const off = offstripBeats(B, beats, (b) => pairs.has(b.id), input.offstripOk);
     for (const b of beats) {
         if (pairs.has(b.id)) hisAndV(B, b);
+        else if (off.has(b.id)) offstripBeat(B, b, frOff, { wave: 'F' });
+        else if (isAtrialOrigin(b)) inferredAtrialBeat(B, b, frOff, { wave: 'F' });
         else if (isEctopicLike(b, P)) ventricularFocus(B, b, null);
         else junctionalFocus(B, b, null);
     }
+    offstripNote(B, off, 'F wave');
     B.L.intervals = measureIntervals(beats, F, pairs, P);
     const { med } = rrStats(beats);
     const ratio = med ? Math.round(med / cyc) : null;
@@ -1266,6 +1858,8 @@ function buildFlutter(B, input) {
     const src = fit ? `fitted from ${fit.n} marked F waves (max residual ${Math.round(fit.residualMs)} ms)` : 'set in the parameters';
     B.note(`Atrial flutter: F–F ${Math.round(cyc)} ms (${Math.round(60000 / cyc)} /min), ${src}${ratio ? `, ~${ratio}:1 conduction` : ''}${FR ? `, FR ≈ ${Math.round(FR)} ms` : ''}.`);
     if (cyc < 160 || cyc > 350) B.note(`F–F ${Math.round(cyc)} ms is outside the usual flutter range (160–350 ms) — check the marks (consecutive F waves are safest).`, 'warning', 'ff-range');
+    // 2:1 with F waves the grid placed between the ones on the tracing: the hidden one sits in the QRS or the T
+    if (ratio === 2 && F.some(f => f.source === 'inferred')) B.note(MIDWAY_NOTE, 'info', 'midway-atrial');
     if (fit && fit.residualMs > 25) B.note(`Your F marks deviate up to ${Math.round(fit.residualMs)} ms from a regular cycle — move them onto the F onsets.`, 'caution', 'ff-residual');
 }
 
@@ -1287,7 +1881,7 @@ function buildJt(B, input) {
         B.ev(tier, tF, 0.7, { style: 'asterisk', role: 'focus-junctional', beatId: b.id });
         B.seg([tier, tF, 0.7], [tier, tOut, 1], { beatId: b.id, role: 'junction' });
         hisAndV(B, b, { from: tier });
-        const tA = Math.max(b.qrsOnMs + P.VA, tF + 15);
+        const tA = Math.max(b.qrsOnMs + beatVA(b, input.atrial, P.VA), tF + 15);
         if (T.dual) {
             B.link(tF, 'AVs', 0.7, 'AVf', 1, { beatId: b.id });
             B.seg(['AVf', tF, 1], ['AVf', tA, 0], { arrow: 'end', beatId: b.id, role: 'av-retro' });
@@ -1344,6 +1938,40 @@ function buildAvrtAnti(B, input) {
 }
 
 /**
+ * One P that reached the ventricle over the accessory pathway: the orange AP from the P onset to the delta wave,
+ * the V line there, and the nodal wave (P + PA + preAH = His, + HV) that fuses with it when it reaches the ventricle
+ * after the delta wave. When the nodal wave would have arrived first only the pathway is drawn (`fused: false`):
+ * that happens only to a beat the reader called pre-excited, and the note says what to change.
+ * The same drawing in every reading where a marked P conducts, and in sinus rhythm with pre-excitation.
+ */
+function preExcitedBeat(B, a, b, o = {}) {
+    const q = b.qrsOnMs, Pb = beatParams(B, b);
+    const tHis = a.tMs + Pb.PA + Pb.preAH;            // where the nodal wave reaches the His
+    const tVn = tHis + Pb.HV;                         // and where it would have started the ventricle
+    B.seg(['A', a.tMs, 1], ['V', q, 0], { label: 'AP', color: AP_COLOR, beatId: b.id, role: 'ap-ante', ...o });
+    vTier(B, b);
+    const r = { beatId: b.id, hd: Math.round(q - tHis), pre: Math.round(tVn - q), pr: Math.round(q - a.tMs), fused: tVn > q };
+    if (!r.fused) return r;
+    avConduct(B, a.tMs, junctionTimes(B, tVn, b.params).tAvOut, { beatId: b.id, ...o });
+    hisAndV(B, { ...b, qrsOnMs: tVn }, { noV: true });
+    B.ev('V', tVn, 0, { role: 'fusion', beatId: b.id, style: 'none' });
+    return r;
+}
+
+/** What the beats a reader set over the pathway show: their P-to-delta and fusion, or why the node is not drawn. */
+function preExcitedNotes(B, fused, nodeFirst) {
+    const med = (list, k) => median(list.map(x => x[k]));
+    if (fused.length) {
+        B.note(`${fused.length} beat(s) over the accessory pathway (pre-excited): P-to-delta ${med(fused, 'pr')} ms; the nodal wave (assumed AH ${B.P.preAH} ms) reaches the ventricle about ${med(fused, 'pre')} ms after the delta wave — the QRS is a fusion of the two.`, 'info', 'ap-beats');
+    }
+    if (nodeFirst.length) {
+        // preAH is a timing the reader can set only where the reading lists it (sinus with pre-excitation)
+        const canSet = (MECHANISMS.find(m => m.id === B.L.mechanism)?.params || []).includes('preAH');
+        B.note(`${nodeFirst.length} beat(s) set over the accessory pathway with a P-to-delta of ${med(nodeFirst, 'pr')} ms: a nodal route with an AH of ${B.P.preAH} ms would reach the ventricle before that, so the nodal wave is not drawn — only the pathway, as set${canSet ? '. Lengthen the AH of the nodal route (preAH) to draw the fusion' : ''}. A pre-excited PR is usually below 120 ms.`, 'caution', 'ap-node-first');
+    }
+}
+
+/**
  * Sinus rhythm with manifest pre-excitation (the WPW pattern). Each P reaches the ventricle twice: over the
  * accessory pathway (straight, orange, from the P onset to the delta wave: the P-to-delta interval is the
  * measured PR) and over the AV node and His (P + PA + preAH = His; His + HV = where the nodal wave would have
@@ -1363,27 +1991,27 @@ function buildWpw(B, input) {
         sinusEntry(B, a);
         if (!conductedP.has(a.id)) avBlock(B, a.tMs, null, { atrialId: a.id });
     }
-    const hd = [];
+    const hd = [], nodeFirst = [];
+    const prs0 = [...pairs].map(([bId, aId]) => beats.find(x => x.id === bId).qrsOnMs - aById.get(aId).tMs);
+    const prOff = median(prs0) ?? typicalPR(P);
+    const off = offstripBeats(B, beats, (b) => pairs.has(b.id), input.offstripOk);
     for (const b of beats) {
         const a = aById.get(pairs.get(b.id));
+        if (!a && off.has(b.id)) { offstripBeat(B, b, prOff); continue; }
+        if (!a && isAtrialOrigin(b)) { inferredAtrialBeat(B, b, prOff); continue; }
         if (!a) { if (isEctopicLike(b, P)) ventricularFocus(B, b, null); else junctionalFocus(B, b, null); continue; }
         const q = b.qrsOnMs, Pb = beatParams(B, b);
-        const tHis = a.tMs + Pb.PA + Pb.preAH;            // where the nodal wave reaches the His
-        const tVn = tHis + Pb.HV;                         // and where it would have started the ventricle
-        if (b.preExcited === false || tVn <= q) {
+        const tVn = a.tMs + Pb.PA + Pb.preAH + Pb.HV;     // where the nodal wave would have started the ventricle
+        // the reader saying "over the pathway" is drawn as said, whatever the assumed AH would have decided
+        if (!overAccessoryPathway(b) && (b.preExcited === false || tVn <= q)) {
             // the node got there first (or the reader says this beat was not pre-excited): an ordinary beat,
             // and the pathway's wave meets a ventricle already activated
             avConduct(B, a.tMs, junctionTimes(B, q, b.params).tAvOut, { beatId: b.id });
             hisAndV(B, b);
             continue;
         }
-        B.seg(['A', a.tMs, 1], ['V', q, 0], { label: 'AP', color: AP_COLOR, beatId: b.id, role: 'ap-ante' });
-        vTier(B, b);
-        const shadow = { ...b, qrsOnMs: tVn };
-        avConduct(B, a.tMs, junctionTimes(B, tVn, b.params).tAvOut, { beatId: b.id });
-        hisAndV(B, shadow, { noV: true });
-        B.ev('V', tVn, 0, { role: 'fusion', beatId: b.id, style: 'none' });
-        hd.push({ hd: Math.round(q - tHis), pre: Math.round(tVn - q), pr: Math.round(q - a.tMs) });
+        const r = preExcitedBeat(B, a, b);
+        (r.fused ? hd : nodeFirst).push(r);
     }
     B.L.intervals = measureIntervals(beats, atrial, pairs, P);
     if (hd.length) {
@@ -1392,7 +2020,9 @@ function buildWpw(B, input) {
     }
     const prs = hd.map(x => x.pr);
     if (prs.length && Math.min(...prs) >= 120) B.note(`PR ${Math.min(...prs)} ms: manifest pre-excitation usually shortens the PR below 120 ms.`, 'caution', 'wpw-pr-long');
-    if (!hd.length && beats.length) B.note('No beat is pre-excited with these timings: the node reaches the ventricle before the pathway (lower the AH, or the beats are not pre-excited).', 'caution', 'wpw-none');
+    preExcitedNotes(B, [], nodeFirst);
+    offstripNote(B, off);
+    if (!hd.length && !nodeFirst.length && beats.length) B.note('No beat is pre-excited with these timings: the node reaches the ventricle before the pathway (lower the AH, or the beats are not pre-excited).', 'caution', 'wpw-none');
 }
 
 /**
@@ -1517,7 +2147,7 @@ function buildHisExtra(B, input) {
         const tIn = a.tMs;
         if (beatOfA.has(a.id)) {
             const b = bById.get(beatOfA.get(a.id));
-            avConduct(B, tIn, junctionTimes(B, b.qrsOnMs, b.params).tAvOut, { atrialId: a.id, beatId: b.id });
+            if (!overAccessoryPathway(b)) avConduct(B, tIn, junctionTimes(B, b.qrsOnMs, b.params).tAvOut, { atrialId: a.id, beatId: b.id });
             continue;
         }
         const tH = tIn + P.PA - P.hPrimeLead;       // H′ fires hPrimeLead before the P reaches the node
@@ -1533,20 +2163,35 @@ function buildHisExtra(B, input) {
         }
         avBlock(B, tIn, 0.5, { atrialId: a.id });
     }
+    const aOf = new Map(atrial.map(a => [a.id, a]));
+    const overAp = [], nodeFirst = [];
+    const prOff = median([...pairs].map(([bId, aId]) => bById.get(bId).qrsOnMs - aOf.get(aId).tMs)) ?? typicalPR(P);
+    const off = offstripBeats(B, beats, (b) => pairs.has(b.id), input.offstripOk);
+    offstripNote(B, off);
     for (const b of beats) {
-        if (pairs.has(b.id)) hisAndV(B, b);
+        if (pairs.has(b.id) && overAccessoryPathway(b)) {
+            const r = preExcitedBeat(B, aOf.get(pairs.get(b.id)), b, { atrialId: pairs.get(b.id) });
+            (r.fused ? overAp : nodeFirst).push(r);
+        } else if (pairs.has(b.id)) hisAndV(B, b);
+        else if (off.has(b.id)) offstripBeat(B, b, prOff);
+        else if (isAtrialOrigin(b)) inferredAtrialBeat(B, b, prOff);
         else if (isEctopicLike(b, P)) ventricularFocus(B, b, null, { retro: false });
         else junctionalFocus(B, b, null, { retro: false });
     }
     B.L.intervals = measureIntervals(beats, atrial, pairs, P);
+    for (const iv of B.L.intervals) if (pairs.has(iv.beatId) && overAccessoryPathway(bById.get(iv.beatId))) iv.AHms = null;
     B.note(`Concealed His extrasystoles: ${nH} premature His depolarization(s) H′ — recorded nowhere on the surface ECG — leave the junction refractory, so the next P is blocked; the other P waves conduct with a fixed PR. Pseudo AV block, not infranodal disease.`);
     if (!T.hasHis) B.note('Add the His tier to draw H′ where it arises.', 'caution', 'tier-missing');
+    preExcitedNotes(B, overAp, nodeFirst);
 }
 
 // ─── pacing ─────────────────────────────────────────────────────────────────
 
 /** A mark the reader says the device made (the stimulus artefact before it). */
 export const isPacedMark = (m) => !!m && m.origin === 'paced';
+/** params.pacingMode codes ↔ NBG behaviour. */
+export const PACING_MODES = Object.freeze({ 1: 'AAI', 2: 'VVI', 3: 'DDD' });
+export const PACING_MODE_CODE = Object.freeze({ AAI: 1, VVI: 2, DDD: 3, VDD: 3, DDI: 3 });
 /** How far before a paced QRS a P is looked for as the one the device tracked. */
 const AVI_WINDOW_MS = 350;
 
@@ -1592,9 +2237,16 @@ export function readPacing(beatsIn = [], atrialIn = [], params = null) {
     }
     const avis = [...trackOf].map(([aId, b]) => b.qrsOnMs - atrial.find(x => x.id === aId).tMs);
     const aviSpread = avis.length ? Math.max(...avis) - Math.min(...avis) : 0;
-    const tracking = avis.length >= 2 ? aviSpread <= 50 : avis.length === 1 && (vPaced.length === 1 || aPacedN > 0);
+    // the delays agree: all within 50 ms, or (≥ 3 of them, before ≥ 80 % of the paced QRS) ≥ 80 % within 80 ms of their median — onset marks move 20–40 ms
+    // between readers, so two AV delays of one tracking device can differ by up to 80 ms (1.35)
+    const aviMed = median(avis);
+    const tracking = avis.length >= 2 ? aviSpread <= 50 || (avis.length >= 3 && avis.length >= 0.8 * vPaced.length && avis.filter(x => Math.abs(x - aviMed) <= 80).length >= 0.8 * avis.length)
+        : avis.length === 1 && (vPaced.length === 1 || aPacedN > 0);
     if (!tracking) trackOf = new Map();
-    const mode = aPacedN && (vPaced.length || tracking) ? 'DDD' : aPacedN ? 'AAI' : vPaced.length && tracking ? 'DDD' : vPaced.length ? 'VVI' : null;
+    const readMode = aPacedN && (vPaced.length || tracking) ? 'DDD' : aPacedN ? 'AAI' : vPaced.length && tracking ? 'DDD' : vPaced.length ? 'VVI' : null;
+    // the reader's stated behaviour wins (a DDD fully inhibited, AS–VS, has no paced mark to read it from)
+    const forcedMode = PACING_MODES[P.pacingMode] || null;
+    const mode = forcedMode || readMode;
     // the paced-to-paced cycle is the lower rate only where the device is escaping: under atrial tracking the
     // ventricle follows the sinus rate
     const cyclesOf = (list) => { const d = []; for (let i = 1; i < list.length; i++) if (isPacedMark(list[i]) && isPacedMark(list[i - 1])) d.push((list[i].tMs ?? list[i].qrsOnMs) - (list[i - 1].tMs ?? list[i - 1].qrsOnMs)); return d; };
@@ -1608,7 +2260,7 @@ export function readPacing(beatsIn = [], atrialIn = [], params = null) {
         if (v) apv.push(v.qrsOnMs - a.tMs);
     }
     const aviMs = P.AVI ?? (avis.length && tracking ? median(avis) : apv.length ? median(apv) : null);
-    return { mode, tracking, trackOf, avis, lriMs, lriMeasuredMs, aviMs, aPacedN, vPacedN: vPaced.length, native, vPaced, pairs, beatOfA };
+    return { mode, readMode, forcedMode, tracking, trackOf, avis, lriMs, lriMeasuredMs, aviMs, aPacedN, vPacedN: vPaced.length, native, vPaced, pairs, beatOfA };
 }
 
 /**
@@ -1618,12 +2270,13 @@ export function readPacing(beatsIn = [], atrialIn = [], params = null) {
  * that ran out in an atrial stimulus, or (VVI) the lower rate interval that ran out in a ventricular one. Each
  * interval is labelled once. Nothing here is a structure of the heart: it is what the device counted.
  */
-function pacemakerRow(B, beats, atrial, trackOf, mode) {
+function pacemakerRow(B, beats, atrial, trackOf, mode, beatOfA = new Map()) {
     const A = 0.28, V = 0.78;
     const aEv = [];
     for (const a of atrial) {
         if (isPacedMark(a)) { B.ev('PM', a.tMs, A, { style: 'stim', role: 'pm-ap', atrialId: a.id }); aEv.push({ t: a.tMs, paced: true, id: a.id }); }
-        else if (trackOf.has(a.id)) { B.ev('PM', a.tMs, A, { role: 'pm-as', atrialId: a.id }); aEv.push({ t: a.tMs, paced: false, id: a.id }); }
+        // AS: a P the device sensed — tracked to a paced QRS, or (dual chamber, inhibited) conducted to the own QRS
+        else if (trackOf.has(a.id) || (mode !== 'VVI' && beatOfA.has(a.id))) { B.ev('PM', a.tMs, A, { role: 'pm-as', atrialId: a.id }); aEv.push({ t: a.tMs, paced: false, id: a.id }); }
     }
     const vEv = beats.map(b => ({ t: b.qrsOnMs, paced: isPacedMark(b), id: b.id }));
     for (const v of vEv) B.ev('PM', v.t, V, v.paced ? { style: 'stim', role: 'pm-vp', beatId: v.id } : { role: 'pm-vs', beatId: v.id });
@@ -1664,6 +2317,8 @@ function buildPaced(B, input) {
         if (beatOfA.has(a.id)) {
             const b = bById.get(beatOfA.get(a.id));
             avConduct(B, tIn, junctionTimes(B, b.qrsOnMs, b.params).tAvOut, { atrialId: a.id, beatId: b.id });
+        } else if (a.blockedAt === 'intraHis') {
+            intraHisBlock(B, a, tIn, tIn + P.PA + 2 * P.AHmin);
         } else if (a.blockedAt === 'His') {
             infraHisBlock(B, a, tIn, tIn + P.PA + 2 * P.AHmin);   // where the reader says it stopped
         } else if (a.blockedAt === 'AV') {
@@ -1689,16 +2344,21 @@ function buildPaced(B, input) {
     const vEvents = beats.map(b => b.qrsOnMs);
     const lriMeasured = R.lriMeasuredMs, lri = R.lriMs;
     const avi = P.AVI ?? (avis.length && tracking ? median(avis) : null);
-    B.L.pacing = { mode, lriMs: lri != null ? r1(lri) : null, aviMs: avi != null ? r1(avi) : null, pvarpMs: P.PVARP, vrpMs: P.VRP,
-                   tracked: [...trackOf].map(([aId, b]) => ({ atrialId: aId, beatId: b.id })) };
-    if (T.hasPM && mode) pacemakerRow(B, beats, atrial, trackOf, mode);
+    B.L.pacing = { mode, modeBasis: R.forcedMode ? 'stated' : mode ? 'measured' : null, readMode: R.readMode,
+                   lriMs: lri != null ? r1(lri) : null, lriBasis: P.LRI != null ? 'stated' : lri != null ? 'measured' : null,
+                   aviMs: avi != null ? r1(avi) : null, aviBasis: P.AVI != null ? 'stated' : avi != null ? 'measured' : null,
+                   pvarpMs: P.PVARP, vrpMs: P.VRP,
+                   tracked: [...trackOf].map(([aId, b]) => ({ atrialId: aId, beatId: b.id })),
+                   sensedConducted: mode && mode !== 'VVI' ? [...beatOfA].filter(([aId]) => !isPacedMark(atrial.find(x => x.id === aId))).map(([aId, bId]) => ({ atrialId: aId, beatId: bId })) : [] };
+    if (T.hasPM && mode) pacemakerRow(B, beats, atrial, trackOf, mode, beatOfA);
 
     if (!mode) {
         B.note('No mark is flagged as paced: open the card of a paced P or QRS (the one after the stimulus) and flag it as paced.', 'caution', 'paced-none');
         return;
     }
-    const what = { AAI: 'atrial pacing, the ventricles conducted', VVI: 'ventricular pacing, the atria on their own', DDD: aPacedN ? 'dual-chamber pacing' : 'the ventricle paced after each sensed P (atrial tracking)' }[mode];
-    B.note(`Pacemaker read from the marks: ${mode} — ${what}.${lri != null ? ` Lower rate interval ${Math.round(lri)} ms (${Math.round(60000 / lri)} /min)${P.LRI == null ? ', from the paced cycles' : ''}.` : ''}`
+    const what = { AAI: 'atrial pacing, the ventricles conducted', VVI: 'ventricular pacing, the atria on their own',
+        DDD: aPacedN ? 'dual-chamber pacing' : vPaced.length ? 'the ventricle paced after each sensed P (atrial tracking)' : 'sensed P, own conducted QRS: the device inhibited in both chambers (AS–VS)' }[mode];
+    B.note(`Pacemaker ${R.forcedMode ? 'as stated' : 'read from the marks'}: ${mode} — ${what}.${lri != null ? ` Lower rate interval ${Math.round(lri)} ms (${Math.round(60000 / lri)} /min)${P.LRI == null ? ', from the paced cycles' : ''}.` : ''}`
         + `${avi != null && mode === 'DDD' ? ` AV delay ${Math.round(avi)} ms.` : ''}`
         + `${mode === 'DDD' ? ` PVARP ${P.PVARP} ms and VRP ${P.VRP} ms are assumed.` : mode === 'VVI' ? ` VRP ${P.VRP} ms is assumed.` : ''}`, 'info', 'paced-mode');
     if (P.LRI != null && lriMeasured != null && Math.abs(lriMeasured - P.LRI) > 40) {
@@ -1741,11 +2401,32 @@ const RULES = {
 };
 
 /** Notes about per-beat bundle-branch conduction, for every mechanism. */
+/** What a beat set conducted from the atria (`origin: 'atrial'`) was drawn as, in words — a wide one above all. */
+function atrialOriginNotes(B, beats) {
+    if (!ATRIAL_ORIGIN_READINGS.has(B.L.mechanism)) return;
+    const set = beats.filter(isAtrialOrigin);
+    if (!set.length) return;
+    const inferred = new Set(B.L.events.filter(e => e.role === 'p-inferred').map(e => e.beatId));
+    const nInf = set.filter(b => inferred.has(b.id)).length;
+    const wave = B.L.mechanism === 'afib' || B.L.mechanism === 'afibPre' ? 'f wave' : B.L.mechanism === 'flutter' ? 'F wave' : 'P';
+    B.note(`${set.length} beat(s) set conducted from the atria (origin atrial): drawn supraventricular, no focus${nInf ? `; ${nInf} with no ${wave} on the tracing to conduct it — the atrial event is inferred at the strip's ${wave === 'P' ? 'PR' : 'conduction time'}` : ''}.`, 'info', 'atrial-origin');
+    const wide = set.filter(b => isWide(b, B.P) && !b.conduction);
+    if (wide.length) B.note(`${wide.map(b => `QRS at ${Math.round(b.qrsOnMs)} ms (${Math.round(b.qrsWidthMs ?? (b.qrsOffMs - b.qrsOnMs))} ms wide)`).join(', ')}: conducted from the atria with aberrancy — no branch is chosen in Conduction, so no block is drawn.`, 'caution', 'atrial-origin-wide');
+}
+
 function conductionNotes(B, beats) {
     const { T, P } = B;
-    const marked = beats.filter(b => b.conduction);
+    const marked = beats.filter(b => b.conduction && b.conduction !== 'AP');
     const ventricular = new Set(B.L.events.filter(e => e.role === 'focus-ventricular').map(e => e.beatId));
     const supra = beats.filter(b => !ventricular.has(b.id));
+    // over the pathway: drawn by the readings in which a marked P conducts (and AF); elsewhere say why not
+    const overPathway = new Set(B.L.paths.filter(p => p.role === 'ap-ante').map(p => p.beatId));
+    const apUndrawn = beats.filter(b => overAccessoryPathway(b) && !overPathway.has(b.id));
+    if (apUndrawn.length) {
+        B.note(`${apUndrawn.length} beat(s) set over the accessory pathway are not drawn over it: ${AP_BEAT_READINGS.has(B.L.mechanism)
+            ? 'no P conducts them — mark the P, or say which P conducted them'
+            : 'this reading draws every beat from its own circuit or focus — read the strip as sinus / AV conduction, atrial tachycardia, sinus rhythm with pre-excitation or atrial fibrillation'}.`, 'caution', 'ap-not-drawn');
+    }
     if (marked.length) {
         const kinds = [...new Set(marked.map(b => b.conduction))].join(', ');
         if (!T.hasBB) B.note(`${marked.length} beat(s) marked ${kinds} — add the bundle-branch tiers to draw the block.`, 'caution', 'tier-missing');
@@ -1819,7 +2500,7 @@ function buildSegmented(input) {
     for (let k = 1; k < segs.length; k++) {
         const t = segs[k].fromMs;
         out.paths.push({ id: `cut${k}`, beatId: null, atrialId: null, from: { tier: tiers[0], tMs: t, frac: 0 }, to: { tier: tiers[tiers.length - 1], tMs: t, frac: 1 },
-                         style: 'dashed', terminal: 'point', arrow: 'none', curve: 0, label: `→ ${segs[k].label || segs[k].mechanism}`, color: null, role: 'segment-cut' });
+                         style: 'dashed', terminal: 'point', arrow: 'none', curve: 0, label: `→ ${segs[k].label || segs[k].mechanism}`, labelAnchor: 'cut-top', color: null, role: 'segment-cut' });
     }
     const qOf = new Map(beats.map(b => [b.id, b.qrsOnMs]));
     out.intervals.sort((a, b) => (qOf.get(a.beatId) ?? 0) - (qOf.get(b.beatId) ?? 0));
@@ -1840,8 +2521,15 @@ export function buildLadder(input) {
     const P = resolveParams(input.params);
     const T = tierContext(normalizeTiers(input.tiers));
     const B = makeBuilder(mechanism, P, T);
-    const beats = input.beats || [];
-    RULES[mechanism](B, { beats, atrial: input.atrial || [], durationMs: input.durationMs });
+    // 'offstrip' only where the atrial event can have fallen before the strip; elsewhere it is a beat conducted from the atria
+    const strip = { beats: input.beats || [], atrial: input.atrial || [], mechanism, params: input.params, durationMs: input.durationMs,
+                    stripStartMs: stripStartOf(input) };
+    B.stripStartMs = strip.stripStartMs;
+    const beats = resolveBeatOrigins(strip);
+    const offstripOk = offstripCandidates({ ...strip, beats });
+    RULES[mechanism](B, { beats, atrial: input.atrial || [], durationMs: input.durationMs, sn: Array.isArray(input.sn) ? input.sn : null, offstripOk });
+    atrialOriginNotes(B, beats);
+    if (mechanism !== 'flutter' && (input.atrial || []).some(a => a.source === 'inferred' && a.role === 'mid')) B.note(MIDWAY_NOTE, 'info', 'midway-atrial');
     if (input.mechanism && !RULES[input.mechanism]) {
         // a reading from a newer engine: say so, rather than pass sinus rhythm off as that reading
         B.L.unknownMechanism = String(input.mechanism);

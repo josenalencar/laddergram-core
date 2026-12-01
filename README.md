@@ -43,9 +43,42 @@ drawing: change a mark or a parameter and the ladder is rebuilt.
 | `epmaneuvers.js` | `interpretLog` (every pacing train, PVC, adenosine, shock, bundle switch read back as the lab's measurements and their conclusion), `scanExtrastimulus` / `scanDrive` (the baseline study in an instant: ERPs, the AH jump, aberrancy, induction, the block cycle lengths), `episodeJson` / `replayEpisode` (an episode saved with its actions and replayed exactly) | Pure; MANEUVERS.md |
 | `stack.js` | several ladders under one strip, as both tools compose them: `composeStack` (letters A, B, C…, titles, per-ladder style and brackets), `layoutForStack`, `frameGroups` |
 | `periods.js` | `ladderPeriods`: the refractory period that explains each blocked impulse, as a range between the longest recovery after which an impulse was blocked and the shortest after which one conducted; blocks that recovery does not explain get a sentence instead; a paced reading gets the device timing (VRP, PVARP, AV delay). PREMISES.md §8–9 |
+| `candidates.js` | `candidateReadings(primary, beats, atrial)`: the readings that compete with a known diagnosis on these marks — short-RP SVT (typical AVNRT / orthodromic AVRT / AT with 1st-degree block / JT), long-RP SVT (PJRT / atypical AVNRT / AT), wide-QRS tachycardia (VT / SVT with aberrancy / antidromic AVRT), 2:1 AV block (nodal / infra-His / concealed His extrasystoles) — the primary first, each with the engine's verdict and the clue that tells them apart (Portuguese and English) |
+| `features.js` | `extractFeatures(ladder, beats, atrial)` (with its `relations`, below): the drawn ladder as data — per beat its origin, conduction, block level, retrograde conduction, PR / RR / VA / RP and pattern (Wenckebach, 2:1, Mobitz II, compensatory pause…), per P wave its fate (conducted, blocked in the node or below the His, retrograde, dissociated), a summary; fills `intervals[].flags` |
 | `synth.js` | synthetic 12-lead ECGs with a known timeline (teaching examples, test fixtures), including paced strips |
 | `figures.js` | the review article's Figures 0–5 as presets |
 | `PREMISES.md` | the drawing rules (time, classic tiers, dots on lines, mechanisms) and why each one holds |
+
+## Relations: the ladder as topology (1.35)
+
+`extractFeatures(…).relations` says what the ladder says as **relations, not milliseconds**: which P conducted which
+QRS, what became of every P, the order of those fates, the A:V ratio, counts and ordinal comparisons. Onset marks
+differ by 20–40 ms between detectors and editors; the rhythm is in the topology, so no relation may change with that
+jitter. `test/relations-robustness.test.mjs` jitters every synthetic example's marks by ±20 ms and ±40 ms (50 seeds
+each, order kept, no P across its QRS) and requires the same relations on 100 % and ≥ 95 % of the seeds.
+
+| Key | Value |
+|---|---|
+| `pSequence` | P fates in strip order, e.g. `"C C C B C C C B"` — C conducted, B blocked in the AV node, H blocked below the His (level assumed), R retrograde, D dissociated, O open (after the last QRS: beyond the strip), ? not drawn |
+| `links` | per P `{ p, qrs, fate, basis: 'measured'\|'inferred', premature?, concealed? }` — `qrs` the beat it conducted (C) or came back from (R); `concealed`: blocked after an extrasystole, not AV block |
+| `sources` | per QRS `{ beat, source, p? }` — `P<n>`, `focus_v`, `focus_j`, `focus_a`, `reentry`, `paced`, `fusion`, `capture`, `flutter`, `fibrillation`, `unknown` |
+| `avRatio` | `'1:1'`, `'2:1'`, `'3:1'`, `'n:m'` (e.g. `'4:3'`), `'variable'`, `'dissociated'`, `'more_qrs_than_p'`, or null (no atrial marks, AF) |
+| `groups`, `periodicity` | the conducted runs closed by a block (`[3, 3, 4]`) and their ratios (`"4:3, 4:3, 5:4"`) |
+| `prTrend` | per group `'increasing'`, `'stable'`, `'variable'` (null for a group of one) |
+| `prIncreasesBeforeBlock`, `prFixedAroundBlocks` | booleans (null when the strip cannot show them) |
+| `ppRegular`, `rrRegular` | ≥ 80 % of the intervals within max(15 % of the median, 80 ms) of the median (rrRegular on the dominant beats) |
+| `rpVsPr` | `'short'`, `'long'` (median RP ≥ median PR), `'n/a'` (not a tachycardia with one P per cycle, or dissociated) |
+| `premature`, `pauses` | beats whose cycle is < 80 % (and ≥ 100 ms shorter) of the basic cycle, with their origin; the pause after each: compensatory (2.0 ± 0.1 cycles), non-compensatory or interpolated |
+| `dissociation` | P regular, QRS regular, no stable link, and the P → QRS interval sweeping ≥ 60 % of the shorter cycle (or the reading drew the P as dissociated: basis `assumed`) |
+| `counts` | nP, nQRS, conducted, blockedAV, blockedHis_assumed, retrograde, dissociatedP, open, ectopicV, ectopicA, junctional, fusion, capture, inferredP |
+| `bands` | milliseconds only as bands: PR short / normal / long (and every band a measured PR falls in), QRS narrow / wide |
+| `blockLevel` | `'av'`, `'his'`, `'mixed'` or null — always basis `assumed` (only the His electrogram shows the level) |
+| `basis` | per relation: `measured` (only measured marks), `includes_inferred` (a P placed from the diagnosis among them), `assumed` (an engine default) |
+| `confidence` | `'high'`, `'medium'`, `'low'` — from the share of inferred P, the number of competing readings (`extractFeatures(…, { competing })`) and what the ladder cannot draw |
+
+The tolerances are in `RELATION_TOLERANCES`, the values in `RELATION_VOCABULARY`. A relation built on an inferred P can
+neither support nor contradict the diagnosis that placed it: consumers comparing a report with the ladder (the viewer's
+`checkReportCoherence`) use only relations whose basis is `measured`.
 
 Every ladder carries `engine: { name, version }`; bump `ENGINE_VERSION` (and `package.json`) whenever the
 drawing of an existing input changes, and refresh the golden figures on purpose:

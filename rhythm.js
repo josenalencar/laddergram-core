@@ -7,7 +7,7 @@
 //   rankReadings      — every named reading (a mechanism and its subtype: Mobitz I, 2:1, SA block, AIVR, DDD…)
 //                       ranked by what the marks show and, when a caller has one, what a rhythm detector found
 // Pure functions; the thresholds are the textbook ones (Josephson; Issa, Miller & Zipes).
-import { DEFAULT_PARAMS, MECHANISMS, PR_FLOOR_MS, PLAUSIBILITY_VERSION, pairAtrialToBeats, buildLadder, sinoatrialPattern, readPacing, fitFlutter } from './engine.js';
+import { DEFAULT_PARAMS, MECHANISMS, PR_FLOOR_MS, PLAUSIBILITY_VERSION, pairAtrialToBeats, buildLadder, sinoatrialPattern, readPacing, fitFlutter, focusOf } from './engine.js';
 
 /**
  * The plausibility rules as a versioned component (the engine version moves with every drawing change; these
@@ -59,7 +59,7 @@ function cv(a) {
 }
 const sd = (a) => (a.length < 2 ? 0 : cv(a) * (a.reduce((s, x) => s + x, 0) / a.length));
 const width = (b) => b.qrsWidthMs ?? ((b.qrsOffMs ?? b.qrsOnMs + 90) - b.qrsOnMs);
-const B_any_wide = (beats) => beats.some(b => b && (b.preExcited === true || width(b) >= WIDE_QRS_MS));
+const B_any_wide = (beats) => beats.some(b => b && (b.preExcited === true || b.conduction === 'AP' || width(b) >= WIDE_QRS_MS));
 const ectopic = (b) => b.quality === 'pvc';
 
 /**
@@ -200,7 +200,11 @@ export function plausibility(beats = [], atrial = [], params = null, evidence = 
     // Pacing is a fact of the tracing, stated on the marks: without a paced mark there is nothing for the paced
     // reading to draw; with one, every other reading would draw the paced beats as the heart's own.
     const pacedMarks = beats.filter(b => b && b.origin === 'paced').length + atrial.filter(a => a && a.origin === 'paced').length;
-    if (!pacedMarks) exclude(['paced'], 'no mark is flagged as paced (open the card of the P or QRS after a stimulus and flag it)');
+    // a stated device behaviour (params.pacingMode: a report, the interrogation) keeps the paced reading open without a
+    // paced mark — a dual-chamber device fully inhibited (AS–VS) delivers no stimulus
+    const statedMode = params && params.pacingMode != null && Number(params.pacingMode) >= 1 && Number(params.pacingMode) <= 3;
+    if (!pacedMarks && statedMode) caution(['paced'], 'no mark is flagged as paced: the device behaviour is stated (inhibited — sensed events only)');
+    else if (!pacedMarks) exclude(['paced'], 'no mark is flagged as paced (open the card of the P or QRS after a stimulus and flag it)');
     else caution(MECHANISMS.map(x => x.id).filter(id => id !== 'paced'), `${pacedMarks} mark(s) flagged as paced: only the paced reading draws the device's stimuli`);
 
     if (m.nBeats < 2) return { rhythm: m, verdicts: v, summary: 'Mark at least two QRS onsets.' };
@@ -472,7 +476,9 @@ export function avConduction(beats = [], atrial = [], params = null) {
 function groupRatio(L, A) {
     const conducted = new Set(L.paths.filter(p => p.role === 'av' && p.atrialId && p.beatId).map(p => p.atrialId));
     const runs = []; let run = 0;
-    for (const a of A.slice().sort(byT)) { if (conducted.has(a.id)) run++; else { if (run) runs.push(run); run = 0; } }
+    // a run counts only after a blocked P: the first one began before the strip (its ratio is unknown)
+    let seen = false;
+    for (const a of A.slice().sort(byT)) { if (conducted.has(a.id)) run++; else { if (run && seen) runs.push(run); run = 0; seen = true; } }
     if (!runs.length) return null;
     const freq = new Map(); for (const r of runs) freq.set(r, (freq.get(r) || 0) + 1);
     const k = [...freq].sort((x, y) => y[1] - x[1] || y[0] - x[0])[0][0];
@@ -735,7 +741,13 @@ export function plausibleParams(mechanism, beats = [], atrial = []) {
         }
         case 'avb3': {
             const w = m.qrsMs ?? 90;
-            if (w >= WIDE_QRS_MS) set('blockBelowHis', 1, 'measured', `wide escape (${w} ms): block below the His, ventricular escape — or mark the escape as LBBB/RBBB for a junctional escape with a bundle-branch block`);
+            // the escape's focus, when the reader gave it, says where the block is better than its width does
+            const foci = B.map(focusOf).filter(Boolean);
+            const nVf = foci.filter(f => f === 'ventricular').length;
+            if (foci.length && 2 * nVf !== foci.length) {
+                if (2 * nVf > foci.length) set('blockBelowHis', 1, 'measured', 'you drew the escape from a ventricular focus: block below the His');
+                else set('blockBelowHis', 0, 'measured', 'you drew the escape from a junctional focus: block in the AV node');
+            } else if (w >= WIDE_QRS_MS) set('blockBelowHis', 1, 'measured', `wide escape (${w} ms): block below the His, ventricular escape — or mark the escape as LBBB/RBBB for a junctional escape with a bundle-branch block`);
             else set('blockBelowHis', 0, 'measured', `narrow escape (${w} ms): block in the AV node, junctional escape`);
             break;
         }

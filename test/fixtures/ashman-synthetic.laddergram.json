@@ -1,0 +1,6862 @@
+{
+  "format": "ecgdante-laddergram",
+  "version": 2,
+  "createdAt": "2026-12-01T00:00:00.000Z",
+  "engine": {
+    "name": "laddergram-core",
+    "version": "1.38.1",
+    "plausibility": "P4"
+  },
+  "source": {
+    "filename": "synthetic-ashman-synthetic",
+    "lead": "II",
+    "fs": 500,
+    "durationMs": 10000
+  },
+  "display": {
+    "speedMmS": 25
+  },
+  "mechanism": "afib",
+  "params": {},
+  "tiers": [
+    "SN",
+    "A",
+    "AV",
+    "His",
+    "RBB",
+    "LBB",
+    "V"
+  ],
+  "title": "",
+  "caption": "",
+  "style": "bands",
+  "beats": [
+    {
+      "id": "b0",
+      "qrsOnMs": 460,
+      "qrsOffMs": 556,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b1",
+      "qrsOnMs": 898,
+      "qrsOffMs": 994,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b2",
+      "qrsOnMs": 1344,
+      "qrsOffMs": 1440,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b3",
+      "qrsOnMs": 2064,
+      "qrsOffMs": 2160,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b4",
+      "qrsOnMs": 2528,
+      "qrsOffMs": 2624,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b5",
+      "qrsOnMs": 2924,
+      "qrsOffMs": 3020,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b6",
+      "qrsOnMs": 3476,
+      "qrsOffMs": 3572,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b7",
+      "qrsOnMs": 4060,
+      "qrsOffMs": 4156,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b8",
+      "qrsOnMs": 4460,
+      "qrsOffMs": 4556,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b9",
+      "qrsOnMs": 5014,
+      "qrsOffMs": 5110,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b10",
+      "qrsOnMs": 5418,
+      "qrsOffMs": 5514,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b11",
+      "qrsOnMs": 5848,
+      "qrsOffMs": 5944,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b12",
+      "qrsOnMs": 6418,
+      "qrsOffMs": 6514,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b13",
+      "qrsOnMs": 7088,
+      "qrsOffMs": 7184,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b14",
+      "qrsOnMs": 7486,
+      "qrsOffMs": 7698,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": "RBBB",
+      "origin": "atrial"
+    },
+    {
+      "id": "b15",
+      "qrsOnMs": 8006,
+      "qrsOffMs": 8102,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b16",
+      "qrsOnMs": 8436,
+      "qrsOffMs": 8532,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b17",
+      "qrsOnMs": 9026,
+      "qrsOffMs": 9122,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    },
+    {
+      "id": "b18",
+      "qrsOnMs": 9486,
+      "qrsOffMs": 9582,
+      "rPeakMs": null,
+      "quality": "normal",
+      "qrsWidthMs": null,
+      "source": "auto",
+      "conduction": null
+    }
+  ],
+  "atrial": [],
+  "ladder": {
+    "tiers": [
+      "SN",
+      "A",
+      "AV",
+      "His",
+      "RBB",
+      "LBB",
+      "V"
+    ],
+    "events": [
+      {
+        "id": "e0",
+        "tier": "A",
+        "tMs": 121.4,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0"
+      },
+      {
+        "id": "e1",
+        "tier": "A",
+        "tMs": 261.5,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#1"
+      },
+      {
+        "id": "e2",
+        "tier": "A",
+        "tMs": 457,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#2"
+      },
+      {
+        "id": "e3",
+        "tier": "A",
+        "tMs": 611.3,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#3"
+      },
+      {
+        "id": "e4",
+        "tier": "A",
+        "tMs": 812.3,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#4"
+      },
+      {
+        "id": "e5",
+        "tier": "A",
+        "tMs": 961.5,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#5"
+      },
+      {
+        "id": "e6",
+        "tier": "A",
+        "tMs": 1105.4,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#6"
+      },
+      {
+        "id": "e7",
+        "tier": "A",
+        "tMs": 1242,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#7"
+      },
+      {
+        "id": "e8",
+        "tier": "A",
+        "tMs": 1387.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#8"
+      },
+      {
+        "id": "e9",
+        "tier": "A",
+        "tMs": 1555,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#9"
+      },
+      {
+        "id": "e10",
+        "tier": "A",
+        "tMs": 1744.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#10"
+      },
+      {
+        "id": "e11",
+        "tier": "A",
+        "tMs": 1945,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#11"
+      },
+      {
+        "id": "e12",
+        "tier": "A",
+        "tMs": 2070.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#12"
+      },
+      {
+        "id": "e13",
+        "tier": "A",
+        "tMs": 2232.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#13"
+      },
+      {
+        "id": "e14",
+        "tier": "A",
+        "tMs": 2429.5,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#14"
+      },
+      {
+        "id": "e15",
+        "tier": "A",
+        "tMs": 2617.5,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#15"
+      },
+      {
+        "id": "e16",
+        "tier": "A",
+        "tMs": 2807.9,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#16"
+      },
+      {
+        "id": "e17",
+        "tier": "A",
+        "tMs": 2934,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#17"
+      },
+      {
+        "id": "e18",
+        "tier": "A",
+        "tMs": 3138.3,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#18"
+      },
+      {
+        "id": "e19",
+        "tier": "A",
+        "tMs": 3352.4,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#19"
+      },
+      {
+        "id": "e20",
+        "tier": "A",
+        "tMs": 3504.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#20"
+      },
+      {
+        "id": "e21",
+        "tier": "A",
+        "tMs": 3631.1,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#21"
+      },
+      {
+        "id": "e22",
+        "tier": "A",
+        "tMs": 3797.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#22"
+      },
+      {
+        "id": "e23",
+        "tier": "A",
+        "tMs": 3991.9,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#23"
+      },
+      {
+        "id": "e24",
+        "tier": "A",
+        "tMs": 4200.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#24"
+      },
+      {
+        "id": "e25",
+        "tier": "A",
+        "tMs": 4366.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#25"
+      },
+      {
+        "id": "e26",
+        "tier": "A",
+        "tMs": 4542.1,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#26"
+      },
+      {
+        "id": "e27",
+        "tier": "A",
+        "tMs": 4679.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#27"
+      },
+      {
+        "id": "e28",
+        "tier": "A",
+        "tMs": 4881.6,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#28"
+      },
+      {
+        "id": "e29",
+        "tier": "A",
+        "tMs": 5092.1,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#29"
+      },
+      {
+        "id": "e30",
+        "tier": "A",
+        "tMs": 5256.6,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#30"
+      },
+      {
+        "id": "e31",
+        "tier": "A",
+        "tMs": 5420.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#31"
+      },
+      {
+        "id": "e32",
+        "tier": "A",
+        "tMs": 5549.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#32"
+      },
+      {
+        "id": "e33",
+        "tier": "A",
+        "tMs": 5736.6,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#33"
+      },
+      {
+        "id": "e34",
+        "tier": "A",
+        "tMs": 5891.4,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#34"
+      },
+      {
+        "id": "e35",
+        "tier": "A",
+        "tMs": 6040.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#35"
+      },
+      {
+        "id": "e36",
+        "tier": "A",
+        "tMs": 6223.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#36"
+      },
+      {
+        "id": "e37",
+        "tier": "A",
+        "tMs": 6395.5,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#37"
+      },
+      {
+        "id": "e38",
+        "tier": "A",
+        "tMs": 6581.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#38"
+      },
+      {
+        "id": "e39",
+        "tier": "A",
+        "tMs": 6738.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#39"
+      },
+      {
+        "id": "e40",
+        "tier": "A",
+        "tMs": 6870.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#40"
+      },
+      {
+        "id": "e41",
+        "tier": "A",
+        "tMs": 7080.1,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#41"
+      },
+      {
+        "id": "e42",
+        "tier": "A",
+        "tMs": 7211.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#42"
+      },
+      {
+        "id": "e43",
+        "tier": "A",
+        "tMs": 7394.1,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#43"
+      },
+      {
+        "id": "e44",
+        "tier": "A",
+        "tMs": 7547.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#44"
+      },
+      {
+        "id": "e45",
+        "tier": "A",
+        "tMs": 7672.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#45"
+      },
+      {
+        "id": "e46",
+        "tier": "A",
+        "tMs": 7891.7,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#46"
+      },
+      {
+        "id": "e47",
+        "tier": "A",
+        "tMs": 8112.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#47"
+      },
+      {
+        "id": "e48",
+        "tier": "A",
+        "tMs": 8319,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#48"
+      },
+      {
+        "id": "e49",
+        "tier": "A",
+        "tMs": 8485.1,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#49"
+      },
+      {
+        "id": "e50",
+        "tier": "A",
+        "tMs": 8651.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#50"
+      },
+      {
+        "id": "e51",
+        "tier": "A",
+        "tMs": 8789,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#51"
+      },
+      {
+        "id": "e52",
+        "tier": "A",
+        "tMs": 8922.6,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#52"
+      },
+      {
+        "id": "e53",
+        "tier": "A",
+        "tMs": 9142.6,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#53"
+      },
+      {
+        "id": "e54",
+        "tier": "A",
+        "tMs": 9290.4,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#54"
+      },
+      {
+        "id": "e55",
+        "tier": "A",
+        "tMs": 9508.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#55"
+      },
+      {
+        "id": "e56",
+        "tier": "A",
+        "tMs": 9672,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#56"
+      },
+      {
+        "id": "e57",
+        "tier": "A",
+        "tMs": 9803.2,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#57"
+      },
+      {
+        "id": "e58",
+        "tier": "A",
+        "tMs": 9925.8,
+        "frac": 0,
+        "style": "none",
+        "dir": "ante",
+        "role": "f",
+        "beatId": null,
+        "atrialId": null,
+        "source": "derived",
+        "key": "e|f|||A0#58"
+      },
+      {
+        "id": "e59",
+        "tier": "V",
+        "tMs": 460,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b0",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b0||V0"
+      },
+      {
+        "id": "e60",
+        "tier": "V",
+        "tMs": 898,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b1",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b1||V0"
+      },
+      {
+        "id": "e61",
+        "tier": "V",
+        "tMs": 1344,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b2",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b2||V0"
+      },
+      {
+        "id": "e62",
+        "tier": "V",
+        "tMs": 2064,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b3",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b3||V0"
+      },
+      {
+        "id": "e63",
+        "tier": "V",
+        "tMs": 2528,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b4",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b4||V0"
+      },
+      {
+        "id": "e64",
+        "tier": "V",
+        "tMs": 2924,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b5",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b5||V0"
+      },
+      {
+        "id": "e65",
+        "tier": "V",
+        "tMs": 3476,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b6",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b6||V0"
+      },
+      {
+        "id": "e66",
+        "tier": "V",
+        "tMs": 4060,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b7",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b7||V0"
+      },
+      {
+        "id": "e67",
+        "tier": "V",
+        "tMs": 4460,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b8",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b8||V0"
+      },
+      {
+        "id": "e68",
+        "tier": "V",
+        "tMs": 5014,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b9",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b9||V0"
+      },
+      {
+        "id": "e69",
+        "tier": "V",
+        "tMs": 5418,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b10",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b10||V0"
+      },
+      {
+        "id": "e70",
+        "tier": "V",
+        "tMs": 5848,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b11",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b11||V0"
+      },
+      {
+        "id": "e71",
+        "tier": "V",
+        "tMs": 6418,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b12",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b12||V0"
+      },
+      {
+        "id": "e72",
+        "tier": "V",
+        "tMs": 7088,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b13",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b13||V0"
+      },
+      {
+        "id": "e73",
+        "tier": "V",
+        "tMs": 7486,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b14",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b14||V0"
+      },
+      {
+        "id": "e74",
+        "tier": "V",
+        "tMs": 8006,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b15",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b15||V0"
+      },
+      {
+        "id": "e75",
+        "tier": "V",
+        "tMs": 8436,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b16",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b16||V0"
+      },
+      {
+        "id": "e76",
+        "tier": "V",
+        "tMs": 9026,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b17",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b17||V0"
+      },
+      {
+        "id": "e77",
+        "tier": "V",
+        "tMs": 9486,
+        "frac": 0,
+        "style": "dot",
+        "dir": "ante",
+        "role": "qrs",
+        "beatId": "b18",
+        "atrialId": null,
+        "source": "auto",
+        "key": "e|qrs|b18||V0"
+      }
+    ],
+    "paths": [
+      {
+        "id": "p0",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 121.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 121.4,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1"
+      },
+      {
+        "id": "p1",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 121.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 151.4,
+          "frac": 0.4029135150485672
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4029135150485672"
+      },
+      {
+        "id": "p2",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 261.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 261.5,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#1"
+      },
+      {
+        "id": "p3",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 261.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 415,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b0||AV0-AV1"
+      },
+      {
+        "id": "p4",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 457,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 457,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#2"
+      },
+      {
+        "id": "p5",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 457,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 487,
+          "frac": 0.27486680410802367
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.27486680410802367"
+      },
+      {
+        "id": "p6",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 611.3,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 611.3,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#3"
+      },
+      {
+        "id": "p7",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 611.3,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 853,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b1||AV0-AV1"
+      },
+      {
+        "id": "p8",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 812.3,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 812.3,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#4"
+      },
+      {
+        "id": "p9",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 812.3,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 842.3,
+          "frac": 0.4233384958351962
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4233384958351962"
+      },
+      {
+        "id": "p10",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 961.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 961.5,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#5"
+      },
+      {
+        "id": "p11",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 961.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 991.5,
+          "frac": 0.2160106677794829
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.2160106677794829"
+      },
+      {
+        "id": "p12",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 1105.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 1105.4,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#6"
+      },
+      {
+        "id": "p13",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 1105.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 1299,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b2||AV0-AV1"
+      },
+      {
+        "id": "p14",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 1242,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 1242,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#7"
+      },
+      {
+        "id": "p15",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 1242,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 1272,
+          "frac": 0.16301623155595735
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.16301623155595735"
+      },
+      {
+        "id": "p16",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 1387.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 1387.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#8"
+      },
+      {
+        "id": "p17",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 1387.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 1417.7,
+          "frac": 0.3990612676832825
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.3990612676832825"
+      },
+      {
+        "id": "p18",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 1555,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 1555,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#9"
+      },
+      {
+        "id": "p19",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 1555,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 1585,
+          "frac": 0.16282110357424243
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.16282110357424243"
+      },
+      {
+        "id": "p20",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 1744.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 1744.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#10"
+      },
+      {
+        "id": "p21",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 1744.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2019,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b3||AV0-AV1"
+      },
+      {
+        "id": "p22",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 1945,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 1945,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#11"
+      },
+      {
+        "id": "p23",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 1945,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 1975,
+          "frac": 0.5036575036821886
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.5036575036821886"
+      },
+      {
+        "id": "p24",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 2070.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 2070.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#12"
+      },
+      {
+        "id": "p25",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 2070.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2100.2,
+          "frac": 0.4625471829087473
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4625471829087473"
+      },
+      {
+        "id": "p26",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 2232.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 2232.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#13"
+      },
+      {
+        "id": "p27",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 2232.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2483,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b4||AV0-AV1"
+      },
+      {
+        "id": "p28",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 2429.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 2429.5,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#14"
+      },
+      {
+        "id": "p29",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 2429.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2459.5,
+          "frac": 0.5558617704547941
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.5558617704547941"
+      },
+      {
+        "id": "p30",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 2617.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 2617.5,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#15"
+      },
+      {
+        "id": "p31",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 2617.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2879,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b5||AV0-AV1"
+      },
+      {
+        "id": "p32",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 2807.9,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 2807.9,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#16"
+      },
+      {
+        "id": "p33",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 2807.9,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2837.9,
+          "frac": 0.3196968540432863
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.3196968540432863"
+      },
+      {
+        "id": "p34",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 2934,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 2934,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#17"
+      },
+      {
+        "id": "p35",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 2934,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 2964,
+          "frac": 0.36220698889810593
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.36220698889810593"
+      },
+      {
+        "id": "p36",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 3138.3,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 3138.3,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#18"
+      },
+      {
+        "id": "p37",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 3138.3,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 3168.3,
+          "frac": 0.19442620753543452
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.19442620753543452"
+      },
+      {
+        "id": "p38",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 3352.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 3352.4,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#19"
+      },
+      {
+        "id": "p39",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 3352.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 3431,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b6||AV0-AV1"
+      },
+      {
+        "id": "p40",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 3504.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 3504.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#20"
+      },
+      {
+        "id": "p41",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 3504.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 3534.7,
+          "frac": 0.28932850691489875
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.28932850691489875"
+      },
+      {
+        "id": "p42",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 3631.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 3631.1,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#21"
+      },
+      {
+        "id": "p43",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 3631.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 3661.1,
+          "frac": 0.43920310962712394
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.43920310962712394"
+      },
+      {
+        "id": "p44",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 3797.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 3797.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#22"
+      },
+      {
+        "id": "p45",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 3797.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4015,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b7||AV0-AV1"
+      },
+      {
+        "id": "p46",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 3991.9,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 3991.9,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#23"
+      },
+      {
+        "id": "p47",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 3991.9,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4021.9,
+          "frac": 0.36228267622645943
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.36228267622645943"
+      },
+      {
+        "id": "p48",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 4200.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 4200.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#24"
+      },
+      {
+        "id": "p49",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 4200.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4415,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b8||AV0-AV1"
+      },
+      {
+        "id": "p50",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 4366.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 4366.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#25"
+      },
+      {
+        "id": "p51",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 4366.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4396.7,
+          "frac": 0.17787643518531696
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.17787643518531696"
+      },
+      {
+        "id": "p52",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 4542.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 4542.1,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#26"
+      },
+      {
+        "id": "p53",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 4542.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4572.1,
+          "frac": 0.4295074274763465
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4295074274763465"
+      },
+      {
+        "id": "p54",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 4679.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 4679.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#27"
+      },
+      {
+        "id": "p55",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 4679.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4709.8,
+          "frac": 0.4569506534258835
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4569506534258835"
+      },
+      {
+        "id": "p56",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 4881.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 4881.6,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#28"
+      },
+      {
+        "id": "p57",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 4881.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 4969,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b9||AV0-AV1"
+      },
+      {
+        "id": "p58",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 5092.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 5092.1,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#29"
+      },
+      {
+        "id": "p59",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 5092.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 5122.1,
+          "frac": 0.44262430651579054
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.44262430651579054"
+      },
+      {
+        "id": "p60",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 5256.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 5256.6,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#30"
+      },
+      {
+        "id": "p61",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 5256.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 5373,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b10||AV0-AV1"
+      },
+      {
+        "id": "p62",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 5420.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 5420.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#31"
+      },
+      {
+        "id": "p63",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 5420.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 5450.8,
+          "frac": 0.280033783998806
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.280033783998806"
+      },
+      {
+        "id": "p64",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 5549.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 5549.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#32"
+      },
+      {
+        "id": "p65",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 5549.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 5803,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b11||AV0-AV1"
+      },
+      {
+        "id": "p66",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 5736.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 5736.6,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#33"
+      },
+      {
+        "id": "p67",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 5736.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 5766.6,
+          "frac": 0.5905412003863603
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.5905412003863603"
+      },
+      {
+        "id": "p68",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 5891.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 5891.4,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#34"
+      },
+      {
+        "id": "p69",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 5891.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 5921.4,
+          "frac": 0.4478036941378377
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4478036941378377"
+      },
+      {
+        "id": "p70",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 6040.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 6040.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#35"
+      },
+      {
+        "id": "p71",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 6040.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 6070.8,
+          "frac": 0.4002153721405193
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4002153721405193"
+      },
+      {
+        "id": "p72",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 6223.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 6223.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#36"
+      },
+      {
+        "id": "p73",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 6223.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 6373,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b12||AV0-AV1"
+      },
+      {
+        "id": "p74",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 6395.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 6395.5,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#37"
+      },
+      {
+        "id": "p75",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 6395.5,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 6425.5,
+          "frac": 0.5985427857027389
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.5985427857027389"
+      },
+      {
+        "id": "p76",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 6581.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 6581.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#38"
+      },
+      {
+        "id": "p77",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 6581.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 6611.8,
+          "frac": 0.1866024392656982
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.1866024392656982"
+      },
+      {
+        "id": "p78",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 6738.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 6738.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#39"
+      },
+      {
+        "id": "p79",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 6738.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 6768.2,
+          "frac": 0.43144932406721637
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.43144932406721637"
+      },
+      {
+        "id": "p80",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 6870.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 6870.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#40"
+      },
+      {
+        "id": "p81",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 6870.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7043,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b13||AV0-AV1"
+      },
+      {
+        "id": "p82",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 7080.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 7080.1,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#41"
+      },
+      {
+        "id": "p83",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 7080.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7110.1,
+          "frac": 0.4423735711025074
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.4423735711025074"
+      },
+      {
+        "id": "p84",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 7211.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 7211.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#42"
+      },
+      {
+        "id": "p85",
+        "beatId": "b14",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 7211.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7441,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b14||AV0-AV1"
+      },
+      {
+        "id": "p86",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 7394.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 7394.1,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#43"
+      },
+      {
+        "id": "p87",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 7394.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7424.1,
+          "frac": 0.5246699889306911
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.5246699889306911"
+      },
+      {
+        "id": "p88",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 7547.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 7547.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#44"
+      },
+      {
+        "id": "p89",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 7547.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7577.2,
+          "frac": 0.46955544627271595
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.46955544627271595"
+      },
+      {
+        "id": "p90",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 7672.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 7672.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#45"
+      },
+      {
+        "id": "p91",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 7672.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7961,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b15||AV0-AV1"
+      },
+      {
+        "id": "p92",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 7891.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 7891.7,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#46"
+      },
+      {
+        "id": "p93",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 7891.7,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 7921.7,
+          "frac": 0.18543768025701865
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.18543768025701865"
+      },
+      {
+        "id": "p94",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 8112.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 8112.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#47"
+      },
+      {
+        "id": "p95",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 8112.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 8391,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b16||AV0-AV1"
+      },
+      {
+        "id": "p96",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 8319,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 8319,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#48"
+      },
+      {
+        "id": "p97",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 8319,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 8349,
+          "frac": 0.26096040175762025
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.26096040175762025"
+      },
+      {
+        "id": "p98",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 8485.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 8485.1,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#49"
+      },
+      {
+        "id": "p99",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 8485.1,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 8515.1,
+          "frac": 0.41896619066828866
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.41896619066828866"
+      },
+      {
+        "id": "p100",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 8651.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 8651.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#50"
+      },
+      {
+        "id": "p101",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 8651.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 8681.2,
+          "frac": 0.25475272089242934
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.25475272089242934"
+      },
+      {
+        "id": "p102",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 8789,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 8789,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#51"
+      },
+      {
+        "id": "p103",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 8789,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 8981,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b17||AV0-AV1"
+      },
+      {
+        "id": "p104",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 8922.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 8922.6,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#52"
+      },
+      {
+        "id": "p105",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 8922.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 8952.6,
+          "frac": 0.47897405874682586
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.47897405874682586"
+      },
+      {
+        "id": "p106",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 9142.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 9142.6,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#53"
+      },
+      {
+        "id": "p107",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 9142.6,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 9172.6,
+          "frac": 0.1513661481672898
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.1513661481672898"
+      },
+      {
+        "id": "p108",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 9290.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 9290.4,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#54"
+      },
+      {
+        "id": "p109",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 9290.4,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 9441,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av",
+        "key": "p|av|b18||AV0-AV1"
+      },
+      {
+        "id": "p110",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 9508.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 9508.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#55"
+      },
+      {
+        "id": "p111",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 9508.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 9538.2,
+          "frac": 0.3940087458235212
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.3940087458235212"
+      },
+      {
+        "id": "p112",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 9672,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 9672,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#56"
+      },
+      {
+        "id": "p113",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 9672,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 9702,
+          "frac": 0.163872484350577
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.163872484350577"
+      },
+      {
+        "id": "p114",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 9803.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 9803.2,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#57"
+      },
+      {
+        "id": "p115",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 9803.2,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 9833.2,
+          "frac": 0.503244231955614
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.503244231955614"
+      },
+      {
+        "id": "p116",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "A",
+          "tMs": 9925.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "A",
+          "tMs": 9925.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "atrium",
+        "key": "p|atrium|||A0-A1#58"
+      },
+      {
+        "id": "p117",
+        "beatId": null,
+        "atrialId": null,
+        "from": {
+          "tier": "AV",
+          "tMs": 9925.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "AV",
+          "tMs": 9955.8,
+          "frac": 0.16142650607507675
+        },
+        "style": "dashed",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "av-concealed",
+        "key": "p|av-concealed|||AV0-AV0.16142650607507675"
+      },
+      {
+        "id": "p118",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 415,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 430.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b0"
+        },
+        "key": "p|his|b0||His0-His1"
+      },
+      {
+        "id": "p119",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 430.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 430.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b0||His1-LBB0"
+      },
+      {
+        "id": "p120",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 430.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 460,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b0||RBB0-RBB1"
+      },
+      {
+        "id": "p121",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 430.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 460,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b0||LBB0-LBB1"
+      },
+      {
+        "id": "p122",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 460,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 460,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b0||RBB1-V0"
+      },
+      {
+        "id": "p123",
+        "beatId": "b0",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 460,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 460,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b0||V0-V1"
+      },
+      {
+        "id": "p124",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 853,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 868.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b1"
+        },
+        "key": "p|his|b1||His0-His1"
+      },
+      {
+        "id": "p125",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 868.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 868.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b1||His1-LBB0"
+      },
+      {
+        "id": "p126",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 868.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 898,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b1||RBB0-RBB1"
+      },
+      {
+        "id": "p127",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 868.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 898,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b1||LBB0-LBB1"
+      },
+      {
+        "id": "p128",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 898,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 898,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b1||RBB1-V0"
+      },
+      {
+        "id": "p129",
+        "beatId": "b1",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 898,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 898,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b1||V0-V1"
+      },
+      {
+        "id": "p130",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 1299,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 1314.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b2"
+        },
+        "key": "p|his|b2||His0-His1"
+      },
+      {
+        "id": "p131",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 1314.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 1314.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b2||His1-LBB0"
+      },
+      {
+        "id": "p132",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 1314.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 1344,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b2||RBB0-RBB1"
+      },
+      {
+        "id": "p133",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 1314.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 1344,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b2||LBB0-LBB1"
+      },
+      {
+        "id": "p134",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 1344,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 1344,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b2||RBB1-V0"
+      },
+      {
+        "id": "p135",
+        "beatId": "b2",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 1344,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 1344,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b2||V0-V1"
+      },
+      {
+        "id": "p136",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 2019,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 2034.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b3"
+        },
+        "key": "p|his|b3||His0-His1"
+      },
+      {
+        "id": "p137",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 2034.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 2034.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b3||His1-LBB0"
+      },
+      {
+        "id": "p138",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 2034.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 2064,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b3||RBB0-RBB1"
+      },
+      {
+        "id": "p139",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 2034.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 2064,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b3||LBB0-LBB1"
+      },
+      {
+        "id": "p140",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 2064,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 2064,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b3||RBB1-V0"
+      },
+      {
+        "id": "p141",
+        "beatId": "b3",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 2064,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 2064,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b3||V0-V1"
+      },
+      {
+        "id": "p142",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 2483,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 2498.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b4"
+        },
+        "key": "p|his|b4||His0-His1"
+      },
+      {
+        "id": "p143",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 2498.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 2498.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b4||His1-LBB0"
+      },
+      {
+        "id": "p144",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 2498.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 2528,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b4||RBB0-RBB1"
+      },
+      {
+        "id": "p145",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 2498.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 2528,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b4||LBB0-LBB1"
+      },
+      {
+        "id": "p146",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 2528,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 2528,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b4||RBB1-V0"
+      },
+      {
+        "id": "p147",
+        "beatId": "b4",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 2528,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 2528,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b4||V0-V1"
+      },
+      {
+        "id": "p148",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 2879,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 2894.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b5"
+        },
+        "key": "p|his|b5||His0-His1"
+      },
+      {
+        "id": "p149",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 2894.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 2894.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b5||His1-LBB0"
+      },
+      {
+        "id": "p150",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 2894.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 2924,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b5||RBB0-RBB1"
+      },
+      {
+        "id": "p151",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 2894.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 2924,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b5||LBB0-LBB1"
+      },
+      {
+        "id": "p152",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 2924,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 2924,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b5||RBB1-V0"
+      },
+      {
+        "id": "p153",
+        "beatId": "b5",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 2924,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 2924,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b5||V0-V1"
+      },
+      {
+        "id": "p154",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 3431,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 3446.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b6"
+        },
+        "key": "p|his|b6||His0-His1"
+      },
+      {
+        "id": "p155",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 3446.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 3446.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b6||His1-LBB0"
+      },
+      {
+        "id": "p156",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 3446.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 3476,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b6||RBB0-RBB1"
+      },
+      {
+        "id": "p157",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 3446.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 3476,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b6||LBB0-LBB1"
+      },
+      {
+        "id": "p158",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 3476,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 3476,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b6||RBB1-V0"
+      },
+      {
+        "id": "p159",
+        "beatId": "b6",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 3476,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 3476,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b6||V0-V1"
+      },
+      {
+        "id": "p160",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 4015,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 4030.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b7"
+        },
+        "key": "p|his|b7||His0-His1"
+      },
+      {
+        "id": "p161",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 4030.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 4030.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b7||His1-LBB0"
+      },
+      {
+        "id": "p162",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 4030.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 4060,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b7||RBB0-RBB1"
+      },
+      {
+        "id": "p163",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 4030.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 4060,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b7||LBB0-LBB1"
+      },
+      {
+        "id": "p164",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 4060,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 4060,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b7||RBB1-V0"
+      },
+      {
+        "id": "p165",
+        "beatId": "b7",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 4060,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 4060,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b7||V0-V1"
+      },
+      {
+        "id": "p166",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 4415,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 4430.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b8"
+        },
+        "key": "p|his|b8||His0-His1"
+      },
+      {
+        "id": "p167",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 4430.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 4430.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b8||His1-LBB0"
+      },
+      {
+        "id": "p168",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 4430.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 4460,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b8||RBB0-RBB1"
+      },
+      {
+        "id": "p169",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 4430.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 4460,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b8||LBB0-LBB1"
+      },
+      {
+        "id": "p170",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 4460,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 4460,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b8||RBB1-V0"
+      },
+      {
+        "id": "p171",
+        "beatId": "b8",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 4460,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 4460,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b8||V0-V1"
+      },
+      {
+        "id": "p172",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 4969,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 4984.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b9"
+        },
+        "key": "p|his|b9||His0-His1"
+      },
+      {
+        "id": "p173",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 4984.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 4984.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b9||His1-LBB0"
+      },
+      {
+        "id": "p174",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 4984.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 5014,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b9||RBB0-RBB1"
+      },
+      {
+        "id": "p175",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 4984.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 5014,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b9||LBB0-LBB1"
+      },
+      {
+        "id": "p176",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 5014,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 5014,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b9||RBB1-V0"
+      },
+      {
+        "id": "p177",
+        "beatId": "b9",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 5014,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 5014,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b9||V0-V1"
+      },
+      {
+        "id": "p178",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 5373,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 5388.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b10"
+        },
+        "key": "p|his|b10||His0-His1"
+      },
+      {
+        "id": "p179",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 5388.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 5388.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b10||His1-LBB0"
+      },
+      {
+        "id": "p180",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 5388.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 5418,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b10||RBB0-RBB1"
+      },
+      {
+        "id": "p181",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 5388.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 5418,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b10||LBB0-LBB1"
+      },
+      {
+        "id": "p182",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 5418,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 5418,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b10||RBB1-V0"
+      },
+      {
+        "id": "p183",
+        "beatId": "b10",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 5418,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 5418,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b10||V0-V1"
+      },
+      {
+        "id": "p184",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 5803,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 5818.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b11"
+        },
+        "key": "p|his|b11||His0-His1"
+      },
+      {
+        "id": "p185",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 5818.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 5818.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b11||His1-LBB0"
+      },
+      {
+        "id": "p186",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 5818.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 5848,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b11||RBB0-RBB1"
+      },
+      {
+        "id": "p187",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 5818.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 5848,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b11||LBB0-LBB1"
+      },
+      {
+        "id": "p188",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 5848,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 5848,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b11||RBB1-V0"
+      },
+      {
+        "id": "p189",
+        "beatId": "b11",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 5848,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 5848,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b11||V0-V1"
+      },
+      {
+        "id": "p190",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 6373,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 6388.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b12"
+        },
+        "key": "p|his|b12||His0-His1"
+      },
+      {
+        "id": "p191",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 6388.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 6388.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b12||His1-LBB0"
+      },
+      {
+        "id": "p192",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 6388.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 6418,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b12||RBB0-RBB1"
+      },
+      {
+        "id": "p193",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 6388.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 6418,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b12||LBB0-LBB1"
+      },
+      {
+        "id": "p194",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 6418,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 6418,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b12||RBB1-V0"
+      },
+      {
+        "id": "p195",
+        "beatId": "b12",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 6418,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 6418,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b12||V0-V1"
+      },
+      {
+        "id": "p196",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 7043,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 7058.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b13"
+        },
+        "key": "p|his|b13||His0-His1"
+      },
+      {
+        "id": "p197",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 7058.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 7058.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b13||His1-LBB0"
+      },
+      {
+        "id": "p198",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 7058.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 7088,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b13||RBB0-RBB1"
+      },
+      {
+        "id": "p199",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 7058.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 7088,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b13||LBB0-LBB1"
+      },
+      {
+        "id": "p200",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 7088,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 7088,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b13||RBB1-V0"
+      },
+      {
+        "id": "p201",
+        "beatId": "b13",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 7088,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 7088,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b13||V0-V1"
+      },
+      {
+        "id": "p202",
+        "beatId": "b14",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 7441,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 7456.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b14"
+        },
+        "key": "p|his|b14||His0-His1"
+      },
+      {
+        "id": "p203",
+        "beatId": "b14",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 7456.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 7456.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b14||His1-LBB0"
+      },
+      {
+        "id": "p204",
+        "beatId": "b14",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 7456.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 7476.8,
+          "frac": 0.4
+        },
+        "style": "solid",
+        "terminal": "block",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb-block",
+        "key": "p|bb-block|b14||RBB0-RBB0.4"
+      },
+      {
+        "id": "p205",
+        "beatId": "b14",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 7456.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 7486,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b14||LBB0-LBB1"
+      },
+      {
+        "id": "p206",
+        "beatId": "b14",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 7486,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 7486,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b14||V0-V1"
+      },
+      {
+        "id": "p207",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 7961,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 7976.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b15"
+        },
+        "key": "p|his|b15||His0-His1"
+      },
+      {
+        "id": "p208",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 7976.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 7976.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b15||His1-LBB0"
+      },
+      {
+        "id": "p209",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 7976.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 8006,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b15||RBB0-RBB1"
+      },
+      {
+        "id": "p210",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 7976.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 8006,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b15||LBB0-LBB1"
+      },
+      {
+        "id": "p211",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 8006,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 8006,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b15||RBB1-V0"
+      },
+      {
+        "id": "p212",
+        "beatId": "b15",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 8006,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 8006,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b15||V0-V1"
+      },
+      {
+        "id": "p213",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 8391,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 8406.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b16"
+        },
+        "key": "p|his|b16||His0-His1"
+      },
+      {
+        "id": "p214",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 8406.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 8406.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b16||His1-LBB0"
+      },
+      {
+        "id": "p215",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 8406.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 8436,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b16||RBB0-RBB1"
+      },
+      {
+        "id": "p216",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 8406.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 8436,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b16||LBB0-LBB1"
+      },
+      {
+        "id": "p217",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 8436,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 8436,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b16||RBB1-V0"
+      },
+      {
+        "id": "p218",
+        "beatId": "b16",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 8436,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 8436,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b16||V0-V1"
+      },
+      {
+        "id": "p219",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 8981,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 8996.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b17"
+        },
+        "key": "p|his|b17||His0-His1"
+      },
+      {
+        "id": "p220",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 8996.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 8996.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b17||His1-LBB0"
+      },
+      {
+        "id": "p221",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 8996.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 9026,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b17||RBB0-RBB1"
+      },
+      {
+        "id": "p222",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 8996.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 9026,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b17||LBB0-LBB1"
+      },
+      {
+        "id": "p223",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 9026,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 9026,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b17||RBB1-V0"
+      },
+      {
+        "id": "p224",
+        "beatId": "b17",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 9026,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 9026,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b17||V0-V1"
+      },
+      {
+        "id": "p225",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 9441,
+          "frac": 0
+        },
+        "to": {
+          "tier": "His",
+          "tMs": 9456.8,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "his",
+        "timeHandle": {
+          "at": "from",
+          "param": "HV",
+          "beatId": "b18"
+        },
+        "key": "p|his|b18||His0-His1"
+      },
+      {
+        "id": "p226",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "His",
+          "tMs": 9456.8,
+          "frac": 1
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 9456.8,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b18||His1-LBB0"
+      },
+      {
+        "id": "p227",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 9456.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "RBB",
+          "tMs": 9486,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b18||RBB0-RBB1"
+      },
+      {
+        "id": "p228",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "LBB",
+          "tMs": 9456.8,
+          "frac": 0
+        },
+        "to": {
+          "tier": "LBB",
+          "tMs": 9486,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "bb",
+        "key": "p|bb|b18||LBB0-LBB1"
+      },
+      {
+        "id": "p229",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "RBB",
+          "tMs": 9486,
+          "frac": 1
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 9486,
+          "frac": 0
+        },
+        "style": "pass",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "pass",
+        "key": "p|pass|b18||RBB1-V0"
+      },
+      {
+        "id": "p230",
+        "beatId": "b18",
+        "atrialId": null,
+        "from": {
+          "tier": "V",
+          "tMs": 9486,
+          "frac": 0
+        },
+        "to": {
+          "tier": "V",
+          "tMs": 9486,
+          "frac": 1
+        },
+        "style": "solid",
+        "terminal": "point",
+        "arrow": "none",
+        "curve": 0,
+        "label": null,
+        "color": null,
+        "role": "ventricle",
+        "key": "p|ventricle|b18||V0-V1"
+      }
+    ],
+    "intervals": [
+      {
+        "beatId": "b0",
+        "RRms": null,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b1",
+        "RRms": 438,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b2",
+        "RRms": 446,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b3",
+        "RRms": 720,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b4",
+        "RRms": 464,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b5",
+        "RRms": 396,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b6",
+        "RRms": 552,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b7",
+        "RRms": 584,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b8",
+        "RRms": 400,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b9",
+        "RRms": 554,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b10",
+        "RRms": 404,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b11",
+        "RRms": 430,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b12",
+        "RRms": 570,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b13",
+        "RRms": 670,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b14",
+        "RRms": 398,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": "RBBB",
+        "flags": []
+      },
+      {
+        "beatId": "b15",
+        "RRms": 520,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b16",
+        "RRms": 430,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b17",
+        "RRms": 590,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      },
+      {
+        "beatId": "b18",
+        "RRms": 460,
+        "PRms": null,
+        "AHms": null,
+        "HVms": 45,
+        "VAms": null,
+        "conduction": null,
+        "flags": []
+      }
+    ],
+    "notes": [
+      "Atrial fibrillation: f waves are SCHEMATIC (fixed seed, mean f–f 170 ms) — only the pattern \"one conducts, the rest are concealed in the AV node\" is meaningful. Ventricular response 130 /min (median RR).",
+      "1 beat(s) set conducted from the atria (origin atrial): drawn supraventricular, no focus.",
+      "Aberrant conduction on 1 of 19 supraventricular beat(s) (RBBB)."
+    ]
+  },
+  "layers": []
+}

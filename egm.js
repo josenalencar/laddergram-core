@@ -24,6 +24,10 @@ import { EGM_CHANNEL_LABELS } from './render.js';
 
 /** The catheters a reader can place, in the order an EP system lists them. */
 export const CATHETERS = Object.freeze([
+    // the sinus node electrogram (Cramer 1977; Reiffel 1980; Gomes 1982): a catheter on the node records its slow
+    // diastolic depolarisation and upstroke before the atrial electrogram — and, in SA exit block, the upstroke
+    // with no atrial electrogram after it. Placed on request, like the bundle branches.
+    { id: 'SNE', label: 'SNE', what: 'sinus node electrogram (high crista terminalis / superior vena cava junction)' },
     { id: 'HRA', label: 'HRA', what: 'high right atrium (near the sinus node)' },
     { id: 'His', label: 'His', what: 'His bundle region, at the top of the septal tricuspid annulus' },
     { id: 'CS910', label: 'CS 9-10', what: 'coronary sinus, proximal pair (at the ostium, posteroseptal)' },
@@ -39,9 +43,11 @@ export const CATHETERS = Object.freeze([
 export const CATHETER_IDS = Object.freeze(CATHETERS.map(c => c.id));
 /** The bundle-branch catheters: placed on request, so every figure drawn before them is unchanged. */
 export const BRANCH_CATHETERS = Object.freeze(['RB', 'LB']);
-export const DEFAULT_CATHETERS = Object.freeze(CATHETER_IDS.filter(id => !BRANCH_CATHETERS.includes(id)));
+/** Catheters placed only on request (every figure drawn before them is unchanged). */
+export const OPT_IN_CATHETERS = Object.freeze(['SNE', ...BRANCH_CATHETERS]);
+export const DEFAULT_CATHETERS = Object.freeze(CATHETER_IDS.filter(id => !OPT_IN_CATHETERS.includes(id)));
 /** Every channel a schedule records: the His catheter as one bipole, or as its proximal and distal pairs. */
-export const EGM_CHANNELS = Object.freeze(['HRA', 'His', 'Hisp', 'Hisd', 'CS910', 'CS78', 'CS56', 'CS34', 'CS12', 'RVa', 'RB', 'LB']);
+export const EGM_CHANNELS = Object.freeze(['HRA', 'His', 'Hisp', 'Hisd', 'CS910', 'CS78', 'CS56', 'CS34', 'CS12', 'RVa', 'RB', 'LB', 'SNE']);   // new channels go last (the index seeds each deflection's jitter)
 export const CHANNEL_LABELS = EGM_CHANNEL_LABELS;
 const CS = ['CS910', 'CS78', 'CS56', 'CS34', 'CS12'];
 const HIS = ['His', 'Hisp', 'Hisd'];
@@ -78,7 +84,7 @@ export const DEFAULT_EP = Object.freeze({
 export const EGM_COLORS = Object.freeze({
     BG: '#05070a', TICK: '#1f2a37', TICK_BOLD: '#3b4a5e', LABEL: '#cbd5e1', PEN: '#f8fafc',
     II: '#f8fafc', V1: '#86efac',
-    HRA: '#facc15', His: '#fb923c', Hisp: '#fdba74', Hisd: '#fb923c',
+    SNE: '#fde68a', HRA: '#facc15', His: '#fb923c', Hisp: '#fdba74', Hisd: '#fb923c',
     CS910: '#a5f3fc', CS78: '#67e8f9', CS56: '#22d3ee', CS34: '#38bdf8', CS12: '#60a5fa',
     RVa: '#f472b6', RB: '#c4b5fd', LB: '#a78bfa', Stim: '#ffffff',
 });
@@ -139,7 +145,10 @@ export function atrialSequence(origin, P = resolveParams({})) {
         // from the sinus node (or a focus on the crista terminalis, or pacing at the HRA): the high right atrium
         // fires before the surface P is inscribed (too little tissue yet for the ECG — Kusumoto ch. 2), the
         // septum PA after the P onset, then the left atrium proximal to distal along the coronary sinus
-        case 'sinus': case 'highRA': return { HRA: -10, HisA: pa, CS910: pa + 10, CS78: pa + 20, CS56: pa + 30, CS34: pa + 40, CS12: pa + 50 };
+        case 'sinus': case 'highRA': return { SNE: -15, HRA: -10, HisA: pa, CS910: pa + 10, CS78: pa + 20, CS56: pa + 30, CS34: pa + 40, CS12: pa + 50 };
+        // an exit from the inferior sinus node / low crista terminalis (wandering pacemaker): the low right atrium
+        // first, so the septum and the coronary sinus a little earlier than from the head of the node, the HRA late
+        case 'lowCrista': return { SNE: 20, HRA: 15, HisA: pa - 10, CS910: pa - 5, CS78: pa + 5, CS56: pa + 15, CS34: pa + 25, CS12: pa + 35 };
         // up the fast pathway: the anterior septum first (the His catheter, with the ostium within 10 ms),
         // concentric proximal to distal, the HRA late
         case 'fast': return { HisA: 0, CS910: 10, CS78: 20, CS56: 30, CS34: 40, CS12: 50, HRA: 35 };
@@ -160,6 +169,8 @@ export function atrialSequence(origin, P = resolveParams({})) {
         default: return atrialSequence('sinus', P);
     }
 }
+/** The sinus node catheter sees every atrial wave far-field, late when it comes from below: the SNE row of a sequence. */
+const sneOf = (q) => (q.SNE != null ? q.SNE : Math.max(q.HRA ?? 0, 0) + 5);
 
 /**
  * Ventricular activation, ms after the ventricular line (the QRS onset). HisV is the ventricular deflection
@@ -216,8 +227,13 @@ export function activationDeflections(act, P = resolveParams({})) {
     const meta = { beatId: act.beatId ?? null, atrialId: act.atrialId ?? null };
     const push = (ch, kind, t, amp, far = false, extra = {}) => out.push({ ch, kind, tMs: r1(t), amp, far, ...meta, ...extra });
     const t = act.tMs;
-    if (act.kind === 'A') {
+    if (act.kind === 'SN') {
+        // the sinus node potential: slow diastolic slope and upstroke, peaking at the discharge (the kernel's
+        // upstroke sits SN_PEAK ms after its start) — the same whether or not the impulse leaves the node
+        push('SNE', 'SN', t - SN_PEAK, 0.8, false, act.blocked ? { blocked: true } : {});
+    } else if (act.kind === 'A') {
         const q = atrialSequence(act.origin, P);
+        push('SNE', 'A', t + sneOf(q), 0.7);
         push('HRA', 'A', t + q.HRA, 1);
         push('His', 'A', t + q.HisA, HIS_AMP.A.His);
         push('Hisp', 'A', t + q.HisA, HIS_AMP.A.Hisp);
@@ -227,7 +243,7 @@ export function activationDeflections(act, P = resolveParams({})) {
         // fibrillation: every catheter catches a wave near this one, at its own moment and size
         const rnd = lcg(0x9e3779b1 ^ Math.round(act.n ?? t));
         const at = (ch, amp) => push(ch, 'f', t + 60 * rnd(), amp * (0.6 + 0.5 * rnd()));
-        at('HRA', 0.7); at('His', 0.3); at('Hisp', 0.45); at('Hisd', 0.2);
+        at('SNE', 0.5); at('HRA', 0.7); at('His', 0.3); at('Hisp', 0.45); at('Hisd', 0.2);
         for (const ch of CS) at(ch, 0.7);
     } else if (act.kind === 'H') {
         const extra = act.prime ? { prime: true } : {};
@@ -240,6 +256,7 @@ export function activationDeflections(act, P = resolveParams({})) {
     } else if (act.kind === 'V') {
         const q = ventricularSequence(act.origin);
         push('HRA', 'V', t + 35, 0.12, true);
+        push('SNE', 'V', t + 40, 0.08, true);
         // the bundle-branch catheters lie on the septum: the local ventricle, right then left
         push('RB', 'V', t + q.HisV + 5, 0.8);
         push('LB', 'V', t + (q.CS910 + q.HisV) / 2, 0.8);
@@ -273,8 +290,8 @@ export function ladderActivations(L, { apSite = 'leftLateral', vOrigin = 'RV', a
     for (const e of L.events) {
         if (e.tier !== 'A') continue;
         const base = { tMs: e.tMs, beatId: e.beatId ?? null, atrialId: e.atrialId ?? null };
-        if (e.role === 'p' || e.role === 'p-edge') acts.push({ kind: 'A', origin: 'sinus', ...base });
-        else if (e.role === 'focus-atrial') acts.push({ kind: 'A', origin: atSite, ...base });
+        if (e.role === 'p' || e.role === 'p-edge') acts.push({ kind: 'A', origin: e.exitSite === 'inferior' ? 'lowCrista' : 'sinus', ...base });
+        else if (e.role === 'focus-atrial') acts.push({ kind: 'A', origin: e.exitSite === 'cs' ? 'csOs' : atSite, ...base });
         // a paced atrium: the lead in the right atrial appendage, so the high right atrium first
         else if (e.role === 'stim-atrial') acts.push({ kind: 'A', origin: 'highRA', paced: true, ...base });
         else if (e.role === 'F') acts.push({ kind: 'A', origin: 'flutter', ...base });
@@ -286,6 +303,12 @@ export function ladderActivations(L, { apSite = 'leftLateral', vOrigin = 'RV', a
             const slow = !!up && (up.label === 'slow' || up.style === 'wavy' || up.to.tier === 'AVs');
             acts.push({ kind: 'A', origin: ap ? AP_ATRIAL[apSite] : slow ? 'slow' : 'fast', retro: true, ...base });
         }
+    }
+
+    // the sinus node's own discharges, the ones that did not leave it included (SA exit block)
+    for (const e of L.events) {
+        if (e.tier !== 'SN' || (e.role !== 'sn' && e.role !== 'sn-blocked')) continue;
+        acts.push({ kind: 'SN', tMs: e.tMs, blocked: e.role === 'sn-blocked', beatId: null, atrialId: e.atrialId ?? null });
     }
 
     const his = [];
@@ -332,6 +355,8 @@ export function ladderActivations(L, { apSite = 'leftLateral', vOrigin = 'RV', a
     return acts.sort((a, b) => a.tMs - b.tMs);
 }
 
+/** Where the sinus node kernel's upstroke peaks after its start. */
+const SN_PEAK = 62;
 /** Where the deflection of each kernel peaks, for the letters (computed once, below). */
 const KERNEL_PEAK = {};
 /**
@@ -349,6 +374,8 @@ export const EGM_KERNELS = (() => {
         Afar: [[10, 6, 0.6], [24, 8, -0.35]],
         Vfar: [[14, 9, 0.7], [38, 12, -0.5]],
         f: [[3, 2, 0.6], [8, 2.2, -1], [13, 2.6, 0.45]],
+        // the sinus node potential: a slow diastolic ramp, then a smooth upstroke and a small undershoot
+        SN: [[34, 13, 0.32], [SN_PEAK, 6, 1], [SN_PEAK + 13, 5, -0.25]],
         S: [[0.6, 0.45, 1], [3, 2.5, -0.25]],
     };
     const out = {};
@@ -370,8 +397,8 @@ const kernelOf = (d) => (d.kind === 'A' ? (d.far ? 'Afar' : 'A') : d.kind === 'V
 /**
  * The electrograms of a reading.
  * @param input  { beats, atrial, mechanism, params, tiers, durationMs } — the reading, as buildLadder takes it.
- *               The His tier is added for the schedule whatever the tiers drawn: a His catheter records the
- *               His whether or not the ladder shows its tier.
+ *               The His and SN tiers are added for the schedule whatever the tiers drawn: a His catheter records the
+ *               His (and a sinus node catheter the node) whether or not the ladder shows its tier.
  * @param ep     the EP settings (cleanEp)
  * @returns { durationMs, channels, opts, apSite, activations, deflections, letters, beats }
  *   deflections  [{ ch, kind: 'A'|'H'|'V'|'f'|'S', tMs, amp, far, beatId, atrialId }] — every channel, sorted by time
@@ -382,9 +409,10 @@ export function egmSchedule(input, ep = DEFAULT_EP) {
     const opts = cleanEp(ep) ?? cleanEp({});
     const P = resolveParams(input.params);
     const branchCath = opts.catheters.some(c => BRANCH_CATHETERS.includes(c));
-    const tiers = normalizeTiers([...((input.tiers && input.tiers.length) ? input.tiers : DEFAULT_TIERS), 'His', ...(branchCath ? ['RBB'] : [])]);
+    const tiers = normalizeTiers([...((input.tiers && input.tiers.length) ? input.tiers : DEFAULT_TIERS), 'His', 'SN', ...(branchCath ? ['RBB'] : [])]);
     const beats = input.beats || [];
-    const L = buildLadder({ beats, atrial: input.atrial || [], mechanism: input.mechanism, params: input.params, tiers, durationMs: input.durationMs });
+    const L = buildLadder({ beats, atrial: input.atrial || [], mechanism: input.mechanism, params: input.params, tiers, durationMs: input.durationMs,
+                            ...(input.sn ? { sn: input.sn } : {}), ...(input.segments ? { segments: input.segments } : {}) });
     const apSite = opts.apSite === 'auto' ? (L.mechanism === 'pjrt' ? 'septal' : 'leftLateral') : opts.apSite;
     const activations = ladderActivations(L, { apSite, vOrigin: opts.vOrigin, atSite: opts.atSite, beats, branches: branchCath });
     const deflections = activations.flatMap(a => activationDeflections(a, P)).sort((a, b) => a.tMs - b.tMs);

@@ -162,7 +162,7 @@ export function fromReading(input, ep = DEFAULT_EP) {
     const byId = (id) => nodes.find(n => n.id === id) || links.find(l => l.id === id);
 
     // The chambers and the sinus node, as every reading has them.
-    node('SN', { erp: 150, auto: { cycleMs: PP, firstMs: p0 - P.SACT } });
+    node('SN', { kind: 'SN', erp: 150, auto: { cycleMs: PP, firstMs: p0 - P.SACT } });   // kind: its discharges feed the sinus node electrogram (SNE)
     node('A', { kind: 'A', erp: mech === 'afib' ? 80 : 200 });
     node('H', { kind: 'H', erp: Math.min(250, Math.max(180, 0.6 * CL)) });
     node('V', { kind: 'V', erp: Math.min(250, Math.max(180, 0.65 * CL)) });   // shorter at the rates of a tachycardia

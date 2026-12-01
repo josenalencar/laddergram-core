@@ -107,8 +107,10 @@ export function figureMarkers(rec) {
                  origin: q.capture ? 'capture' : q.fusion ? 'fusion' : q.paced ? 'paced' : undefined,
                  ...(q.focusAt != null ? { focusDelayMs: q.focusAt - q.t } : {}) };
     });
-    const atrial = tr.P.map((p, i) => ({ id: 'a' + i, tMs: p.t, source: 'user', ...(p.paced ? { origin: 'paced' } : {}) }));
-    return { beats, atrial };
+    const atrial = tr.P.map((p, i) => ({ id: 'a' + i, tMs: p.t, source: 'user', ...(p.paced ? { origin: 'paced' } : {}), ...(p.exitSite ? { exitSite: p.exitSite } : {}) }));
+    // the sinus node, when the timeline gives it (drawn exactly as given on the SN tier)
+    const sn = Array.isArray(tr.SN) && tr.SN.length ? tr.SN.map(m => ({ tMs: m.t, exit: m.exit !== false, ...(m.sact != null ? { sact: m.sact } : {}) })) : null;
+    return { beats, atrial, ...(sn ? { sn } : {}) };
 }
 
 /** The panels as the editor holds them: { mechanism, params, tiers, title, caption, style, brackets, beats, atrial }. */

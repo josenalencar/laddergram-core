@@ -58,7 +58,7 @@ export function ladderPeriods(input, { ladder = null } = {}) {
     const withHis = userTiers.includes('His');
     const L = ladder && withHis ? ladder
         : buildLadder({ beats: input.beats || [], atrial: input.atrial || [], mechanism: input.mechanism, params: input.params,
-                        tiers: normalizeTiers([...userTiers, 'His']), durationMs: input.durationMs });
+                        tiers: normalizeTiers([...userTiers, 'His']), durationMs: input.durationMs, stripStartMs: input.stripStartMs });
     const out = { periods: [], claims: [] };
     const claim = (code, text) => out.claims.push({ level: 'info', code, text });
     const mech = L.mechanism;

@@ -97,23 +97,59 @@ function detectR(y, fs) {
 }
 
 /** Onset / offset of the QRS on the median beat, as distances from R (samples). */
-function qrsBounds(y, d, R, fs) {
+function qrsBounds(y, d, R, fs, noiseFloor = true) {
     const pre = Math.round(fs * 0.16), post = Math.round(fs * 0.2);
     const beats = R.filter(r => r - pre >= 0 && r + post < y.length);
-    if (!beats.length) return { on: Math.round(fs * 0.04), off: Math.round(fs * 0.05) };
+    if (!beats.length) return { on: Math.round(fs * 0.04), off: Math.round(fs * 0.05), level: 'none' };
     const L = pre + post + 1, med = new Float64Array(L), dm = new Float64Array(L);
     for (let k = 0; k < L; k++) {
         med[k] = median(beats.map(r => y[r - pre + k]));
         dm[k] = median(beats.map(r => Math.abs(d[r - pre + k])));
     }
     const peak = Math.max(...dm);
-    const thr = 0.06 * peak;
-    const quiet = (k, dir) => [0, 1, 2].every(j => (dm[k + dir * j] ?? 0) < thr);   // 3 flat samples in a row
-    let on = pre;
-    while (on > 3 && !quiet(on, -1)) on--;
-    let off = pre;
-    while (off < L - 4 && !quiet(off, 1)) off++;
-    return { on: pre - on, off: off - pre };
+    // The flat level: 6 % of the peak slope, but never below the baseline's own slope. On a small QRS over a
+    // busy baseline (low voltage with fibrillatory waves, digitizer noise) 6 % of the peak sits UNDER the noise,
+    // no stretch is ever "flat", and both walks ran to the window's edge — an onset 160 ms before every R
+    // (PlantaoECG AF, QRS 0.2 mV in II: every onset 100–120 ms early, width ≈ 240 ms). The baseline slope is read
+    // on the first 60 ms of the window (diastole, before any PR segment): median + 3 × MAD of |d| there.
+    const nb = Math.max(3, Math.round(fs * 0.06));
+    const base = Array.from(dm.subarray(0, nb));
+    const bMed = median(base), bMad = median(base.map(v => Math.abs(v - bMed)));
+    // from = where each walk starts: R itself for the 6 % rule (as always); for a higher level, the steepest
+    // sample within 60 ms on that side — the slope at the R peak is ~0 and would end a higher-level walk there
+    const steep = (a, b) => { let k = a; for (let i = a; i !== b; i += Math.sign(b - a)) if (dm[i] > dm[k]) k = i; return k; };
+    const w60 = Math.round(fs * 0.06);
+    const walk = (thr, fromR = true) => {
+        const quiet = (k, dir) => [0, 1, 2].every(j => (dm[k + dir * j] ?? 0) < thr);   // 3 flat samples in a row
+        let on = fromR ? pre : steep(pre, Math.max(3, pre - w60));
+        while (on > 3 && !quiet(on, -1)) on--;
+        let off = fromR ? pre : steep(pre, Math.min(L - 4, pre + w60));
+        while (off < L - 4 && !quiet(off, 1)) off++;
+        return { on, off, onEdge: on <= 3, offEdge: off >= L - 4 };
+    };
+    // The noise level steps in only when 6 % found no flat stretch on one side: where 6 % works (every
+    // normal-voltage strip) the boundaries stay exactly where they were.
+    let w = walk(0.06 * peak), noise = false;
+    if (!noiseFloor) return { on: pre - w.on, off: w.off - pre, level: w.onEdge || w.offEdge ? 'edge' : 'slope' };   // the 1.35.3 bounds
+    if (w.onEdge || w.offEdge) {
+        noise = true;
+        // only the side that reached the edge is redone: a bound 6 % found stays
+        const wn = walk(Math.max(0.06 * peak, bMed + 3 * bMad), false);
+        w = { on: w.onEdge && !wn.onEdge ? wn.on : w.on, off: w.offEdge && !wn.offEdge ? wn.off : w.off,
+              onEdge: w.onEdge && wn.onEdge, offEdge: w.offEdge && wn.offEdge };
+    }
+    // An edge of the window is never a QRS boundary: raise the level step by step (still a fraction of the peak)
+    // and, if no level finds one, cap the boundary at a typical distance from R and say so.
+    let raised = false;
+    for (const f of [0.1, 0.15, 0.2, 0.25]) {
+        if (!w.onEdge && !w.offEdge) break;
+        const w2 = walk(f * peak, false);
+        if (w.onEdge && !w2.onEdge) { w = { ...w, on: w2.on, onEdge: false }; raised = true; }
+        if (w.offEdge && !w2.offEdge) { w = { ...w, off: w2.off, offEdge: false }; raised = true; }
+    }
+    const capOn = Math.round(fs * 0.05), capOff = Math.round(fs * 0.07);
+    const level = w.onEdge || w.offEdge ? 'capped' : raised ? 'raised' : noise ? 'noise' : 'slope';
+    return { on: w.onEdge ? capOn : pre - w.on, off: w.offEdge ? capOff : w.off - pre, level };
 }
 
 /** Centred moving average over w samples. */
@@ -239,9 +275,11 @@ function pAfterAndDissociated(y, fs, Q, known, weak = []) {
  * @param rec  { leads: { [name]: number[] | Float32Array }, sampleRate } (or { signal, fs })
  * @param o.lead          lead to read (default II, else the first lead)
  * @param o.tMinMs/tMaxMs window to search (default: the whole record)
- * @returns { lead, durationMs, beats: [{ id, qrsOnMs, qrsOffMs, quality }], atrial: [{ id, tMs }], notes }
+ * @param o.noiseFloor    false: the 1.35.3 QRS bounds (6 % of the peak slope only, even where that walk reaches the
+ *                       edge of its window) — for a caller whose own rules were tuned on them
+ * @returns { lead, durationMs, beats: [{ id, qrsOnMs, qrsOffMs, quality }], atrial: [{ id, tMs }], notes, qrsLevel }
  */
-export function detectMarks(rec, { lead = 'II', tMinMs = 0, tMaxMs = Infinity } = {}) {
+export function detectMarks(rec, { lead = 'II', tMinMs = 0, tMaxMs = Infinity, noiseFloor = true } = {}) {
     const fs = rec.sampleRate ?? rec.fs;
     const leads = rec.leads ?? (rec.signal ? { [lead]: rec.signal } : {});
     const name = leads[lead] ? lead : Object.keys(leads)[0];
@@ -297,7 +335,9 @@ export function detectMarks(rec, { lead = 'II', tMinMs = 0, tMaxMs = Infinity } 
     };
     const ectopic = span.map((v, k) => !cut(R[k]) && v.ms >= 110 && v.ms >= 1.5 * refSpan && (!tpl || corr(seg(R[k]), tpl) < 0.85));
     // QRS onset / offset from the median of the conducted beats, at the same distance from every R
-    const { on, off } = qrsBounds(y, d, R.filter((_, k) => !ectopic[k]).length ? R.filter((_, k) => !ectopic[k]) : R, fs);
+    const { on, off, level: qrsLevel } = qrsBounds(y, d, R.filter((_, k) => !ectopic[k]).length ? R.filter((_, k) => !ectopic[k]) : R, fs, noiseFloor);
+    if (qrsLevel === 'capped') notes.push('QRS onset/offset not found on the median beat (noisy baseline): placed at a typical distance from R — check them.');
+    else if (qrsLevel === 'raised') notes.push('QRS onset/offset found only above the baseline noise of a small QRS — check them.');
     const beats = R.map((r, k) => ectopic[k]
         ? { id: `b${k}`, qrsOnMs: ms(span[k].a), qrsOffMs: Math.round((ms(span[k].a) + span[k].ms) * 10) / 10, quality: 'pvc' }
         : { id: `b${k}`, qrsOnMs: ms(Math.max(0, r - on)), qrsOffMs: ms(Math.min(x.length - 1, r + off)), quality: 'normal' });
@@ -336,5 +376,8 @@ export function detectMarks(rec, { lead = 'II', tMinMs = 0, tMaxMs = Infinity } 
     if (more.grid) notes.push(`P waves on their own grid every ${more.grid} ms.`);
     const atrial = more.onsets.map((i, k) => ({ id: `a${k}`, tMs: ms(i) }));
     if (beats.length < 2) notes.push('Fewer than two QRS complexes found — check the lead and the window.');
-    return { lead: name, durationMs: (i1 - i0) * 1000 / fs, beats, atrial, notes };
+    // qrsLevel: how the median beat's QRS bounds were found — 'slope' (6 % of the peak slope, every normal strip),
+    // 'noise' (above the baseline's own slope), 'raised' (a higher fraction of the peak) or 'capped' (not found);
+    // with noiseFloor false, 'edge' where the 6 % walk reached the window's edge and was kept
+    return { lead: name, durationMs: (i1 - i0) * 1000 / fs, beats, atrial, notes, qrsLevel };
 }

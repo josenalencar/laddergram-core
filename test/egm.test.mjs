@@ -197,7 +197,7 @@ section('samples, channels and settings');
     ok('settings: unknown catheters dropped, their own order kept', JSON.stringify(junk.catheters) === JSON.stringify(['HRA', 'CS12']));
     ok('settings: a bad order, speed or site falls back', JSON.stringify(junk.order) === JSON.stringify(BLOCK_ORDERS[0]) && junk.speedMmS === 100 && junk.apSite === 'auto' && junk.hisSplit === false && junk.showLetters === false);
     ok('settings: nothing is not a setting', cleanEp(null) === null && cleanEp('x') === null);
-    ok('settings: every catheter but the bundle-branch ones by default', JSON.stringify(cleanEp({}).catheters) === JSON.stringify(CATHETER_IDS.filter(id => id !== 'RB' && id !== 'LB')));
+    ok('settings: every catheter but the opt-in ones (bundle branches, sinus node) by default', JSON.stringify(cleanEp({}).catheters) === JSON.stringify(CATHETER_IDS.filter(id => id !== 'RB' && id !== 'LB' && id !== 'SNE')));
 
     const rec = makeExample('normalSinus');
     const { beats, atrial } = figureMarkers(rec);
@@ -265,6 +265,21 @@ section('bundle-branch catheters, bundle-branch re-entry, pre-excitation (core 1
     const w = egmSchedule({ beats: pb, atrial, mechanism: 'wpw', params: {}, tiers: ['A', 'AV', 'His', 'V'], durationMs: 2600 });
     ok('WPW: HV negative on the His catheter (the His after the delta wave)', w.beats.length === 3 && w.beats.every(b => b.HV === -15));
     ok('WPW: the ventricle pre-excited from the pathway\'s insertion', w.activations.filter(a => a.kind === 'V').every(a => a.origin === 'preLeftLateral'));
+}
+
+section('the sinus node electrogram (SNE)');
+{
+    const m = figureMarkers(makeExample('saBlockII'));
+    const S = egmSchedule({ beats: m.beats, atrial: m.atrial, mechanism: 'avnodal', params: { saBlock: 2 }, tiers: ['SN', 'A', 'AV', 'V'], durationMs: 10000 },
+                          { catheters: ['SNE', 'HRA', 'His', 'RVa'] });
+    const sn = S.deflections.filter(d => d.ch === 'SNE' && d.kind === 'SN');
+    ok(`one sinus node potential per discharge, the blocked one included (${sn.length} for ${m.atrial.length} P)`, sn.length === m.atrial.length + 1 && sn.filter(d => d.blocked).length === 1);
+    const b = sn.find(d => d.blocked);
+    ok('the blocked discharge: an SN potential with no atrial electrogram after it', !S.deflections.some(d => d.kind === 'A' && d.ch === 'HRA' && d.tMs > b.tMs && d.tMs < b.tMs + 250));
+    ok('a conducted discharge: the atrial electrogram follows it', sn.filter(d => !d.blocked).every(d => S.deflections.some(x => x.kind === 'A' && x.ch === 'HRA' && x.tMs > d.tMs && x.tMs < d.tMs + 200)));
+    ok('SNE is opt-in: the default settings do not place it', !cleanEp({}).catheters.includes('SNE') && channelsOf({ catheters: ['SNE', 'HRA'] })[0] === 'SNE');
+    const smp = egmSamples(S, { channels: ['SNE'] });
+    ok('SNE samples: the potential is drawn', smp.channels.SNE && Math.max(...smp.channels.SNE) > 0.4);
 }
 
 console.log(`\n${pass} ok, ${fail} fail`);

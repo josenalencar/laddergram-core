@@ -18,7 +18,7 @@
  * (stacked interpretations of one strip) follow one another, each line
  * tagged with its `group`.
  */
-import { TIER_CATALOG, CONDUCTIONS, normalizeTiers, cleanSegments, ENGINE_NAME, ENGINE_VERSION, PLAUSIBILITY_VERSION } from './engine.js';
+import { TIER_CATALOG, CONDUCTIONS, normalizeTiers, cleanSegments, ENGINE_NAME, ENGINE_VERSION, PLAUSIBILITY_VERSION, EXIT_SITES, focusOf, isMeasured } from './engine.js';
 import { makeLayout, capLines } from './render.js';
 import { cleanEp } from './egm.js';
 import { cleanPeriods } from './periods.js';
@@ -38,20 +38,49 @@ const beatOut = (b) => ({ id: b.id, qrsOnMs: b.qrsOnMs, qrsOffMs: b.qrsOffMs, rP
                           quality: b.quality || 'normal', qrsWidthMs: b.qrsWidthMs ?? null, source: b.source || 'auto',
                           conduction: b.conduction ?? null,
                           ...(b.noConductedP ? { noConductedP: true } : {}),
+                          // where it arose, when the reader said so (junctional or ventricular focus)
+                          ...(focusOf(b) ? { focus: focusOf(b) } : {}),
                           ...(b.params && Object.keys(b.params).length ? { params: { ...b.params } } : {}),
                           ...(b.pairedAtrialId ? { pairedAtrialId: String(b.pairedAtrialId) } : {}),
                           ...(b.retroAtrialId ? { retroAtrialId: String(b.retroAtrialId) } : {}),
-                          // what made the beat: a paced QRS, a capture or a fusion (the readings draw them differently)
+                          // what made the beat: a paced QRS, a capture, a fusion, or a beat conducted from an atrial
+                          // activation before the strip began ('offstrip'), or one conducted from the atria ('atrial') — the readings draw them differently
                           ...(ORIGINS.includes(b.origin) ? { origin: b.origin } : {}),
-                          ...(Number.isFinite(b.focusDelayMs) ? { focusDelayMs: b.focusDelayMs } : {}) });
+                          ...(Number.isFinite(b.focusDelayMs) ? { focusDelayMs: b.focusDelayMs } : {}),
+                          // where the QRS onset/offset came from: the 12-lead delineator or the single-lead detector
+                          ...(QRS_SOURCES.includes(b.qrsSource) ? { qrsSource: b.qrsSource } : {}) });
+const QRS_SOURCES = ['delineator', 'detector'];
+// where a reader stopped a P: the AV node, inside the His bundle, or below it
+const BLOCK_LEVELS = ['AV', 'intraHis', 'His'];
 const atrialOut = (a) => ({ id: a.id, tMs: a.tMs, source: a.source || 'auto',
-                            ...(a.blockedAt === 'AV' || a.blockedAt === 'His' ? { blockedAt: a.blockedAt } : {}),
-                            ...(a.origin === 'paced' ? { origin: 'paced' } : {}) });
-const ORIGINS = ['paced', 'capture', 'fusion'];
+                            ...(BLOCK_LEVELS.includes(a.blockedAt) ? { blockedAt: a.blockedAt } : {}),
+                            ...(a.origin === 'paced' ? { origin: 'paced' } : {}),
+                            // an F wave of flutter (yours, or one the fitted grid placed: source 'inferred'), or the atrial
+                            // wave inferred halfway through a 2:1 cycle ('mid')
+                            ...(a.role === 'F' || a.role === 'mid' || a.role === 'retroP' ? { role: a.role } : {}),
+                            // written by the atrial anchoring (fixed VA / AV, anchor.js): which anchor, the beat a
+                            // retrograde P belongs to, and whether an A-anchored wave conducts or is blocked
+                            ...(a.anchor === 'V' || a.anchor === 'A' || a.anchor === 'D' ? { anchor: a.anchor } : {}),
+                            ...(a.beatId != null && a.role === 'retroP' ? { beatId: String(a.beatId) } : {}),
+                            ...(a.conducts ? { conducts: true } : {}), ...(a.blocked ? { blocked: true } : {}),
+                            ...(a.exitSite && a.exitSite in EXIT_SITES ? { exitSite: a.exitSite } : {}) });
+/**
+ * The sinus node's discharges as the reader (or a synthetic timeline) gave them: [{ tMs, exit, sact? }], in time
+ * order; anything else dropped. Null when there are none (the engine then places the node itself).
+ */
+export function cleanSn(list) {
+    if (!Array.isArray(list)) return null;
+    const out = list.filter(m => m && Number.isFinite(+(m.tMs ?? m.t)))
+        .map(m => ({ tMs: Math.round(+(m.tMs ?? m.t) * 10) / 10, exit: m.exit !== false, ...(Number.isFinite(+m.sact) && m.sact !== null && m.sact !== '' ? { sact: +m.sact } : {}) }))
+        .sort((a, b) => a.tMs - b.tMs);
+    return out.length ? out : null;
+}
+// 'atrial': the reader says the beat was conducted from the atria (a P, an f or an F wave), whatever the detector called it
+const ORIGINS = ['paced', 'capture', 'fusion', 'offstrip', 'atrial'];
 
 export function toLaddergramJson({ filename = null, lead = null, fs = null, durationMs = null, speed = null,
                                    beats, atrial, mechanism, params, tiers = null, ladder, layers = [], title = '', caption = '', style = 'bands', brackets = null,
-                                   periods = null, styleOverrides = null, hiddenKeys = null, ep = null, segments = null, reading = null }) {
+                                   periods = null, styleOverrides = null, hiddenKeys = null, ep = null, segments = null, reading = null, sn = null }) {
     return {
         format: FORMAT, version: FORMAT_VERSION, createdAt: new Date().toISOString(),
         engine: { name: ENGINE_NAME, version: ENGINE_VERSION, plausibility: PLAUSIBILITY_VERSION },
@@ -67,6 +96,8 @@ export function toLaddergramJson({ filename = null, lead = null, fs = null, dura
         // a strip read as more than one rhythm, and the named reading (a subtype of the mechanism: Mobitz I, 2:1…)
         ...(cleanSegments(segments) ? { segments: cleanSegments(segments) } : {}),
         ...(typeof reading === 'string' && reading ? { reading } : {}),
+        // the sinus node drawn as given (SA block, sinus arrest: discharges that did or did not leave the node)
+        ...(cleanSn(sn) ? { sn: cleanSn(sn) } : {}),
         beats: beats.map(beatOut),
         atrial: atrial.map(atrialOut),
         ladder: { tiers: ladder.tiers, events: ladder.events, paths: ladder.paths, intervals: ladder.intervals, notes: ladder.notes },
@@ -108,10 +139,14 @@ const cleanBrackets = (b) => (b && (typeof b.beatId === 'string' || Number.isInt
 
 function cleanBeats(list) {
     return (list || []).filter(b => b && Number.isFinite(b.qrsOnMs) && Number.isFinite(b.qrsOffMs))
-        .map(b => ({ ...b, conduction: CONDUCTIONS.includes(b.conduction) ? b.conduction : null }));
+        .map(b => {
+            const { focus, origin, qrsSource, ...rest } = b;
+            return { ...rest, conduction: CONDUCTIONS.includes(b.conduction) ? b.conduction : null, ...(focusOf(b) ? { focus: focusOf(b) } : {}),
+                     ...(ORIGINS.includes(origin) ? { origin } : {}), ...(QRS_SOURCES.includes(qrsSource) ? { qrsSource } : {}) };
+        });
 }
 const cleanAtrial = (list) => (list || []).filter(a => a && Number.isFinite(a.tMs))
-    .map(a => (a.blockedAt === 'AV' || a.blockedAt === 'His' ? a : { ...a, blockedAt: null }));
+    .map(a => (BLOCK_LEVELS.includes(a.blockedAt) ? a : { ...a, blockedAt: null }));
 
 /** Validate + normalise a file written by toLaddergramJson (v1 or v2). Throws on garbage. */
 export function fromLaddergramJson(obj) {
@@ -127,7 +162,8 @@ export function fromLaddergramJson(obj) {
              title: String(obj.title || ''), caption: String(obj.caption || ''), style: cleanStyle(obj.style) || 'bands',
              brackets: cleanBrackets(obj.brackets), periods: cleanPeriods(obj.periods),
              styleOverrides: cleanRestyle(obj.styleOverrides) || {}, hiddenKeys: cleanHidden(obj.hiddenKeys) || [],
-             ep: cleanEp(obj.ep), segments: cleanSegments(obj.segments), reading: typeof obj.reading === 'string' ? obj.reading : null };
+             ep: cleanEp(obj.ep), segments: cleanSegments(obj.segments), reading: typeof obj.reading === 'string' ? obj.reading : null,
+             sn: cleanSn(obj.sn) };
 }
 
 /** Clip a path to [tMin, tMax] on the time axis; null if nothing is left. `level` maps a point to its continuous height. */
@@ -288,8 +324,8 @@ export function toLineStyle(ladder) {
  *  o.points / o.connections / o.dedupe      arrays / Map to append to (lets several ladders share numbering)
  *
  * Every element keeps what the engine knew: `key` (stable across rebuilds), `role`, and for points
- * `inferred` (false only for an event the tracing fixes — one whose mark the user placed — as the renderer
- * draws it: hollow when `source === 'user'`, filled otherwise). A point that is only the end of a path,
+ * `inferred` (false only for an event the tracing fixes — one standing on an onset found on the tracing, whoever
+ * placed it (`isMeasured`) — as the renderer draws it: hollow, and filled otherwise). A point that is only the end of a path,
  * not an event, gets `pointStyle: 'none'`: the renderer draws dots at events only.
  */
 export function layoutLadder(ladder, o) {
@@ -323,7 +359,7 @@ export function layoutLadder(ladder, o) {
         return pt.id;
     };
     const inWindow = (t) => t >= tMinMs && t <= tMaxMs;
-    const measured = (e) => e.source === 'user';
+    const measured = isMeasured;
     // Events first, so a point that is also an event carries the event's key and role (handles use them).
     for (const e of ladder.events) {
         if (e.style === 'none' || !inWindow(e.tMs)) continue;
@@ -442,7 +478,7 @@ export function toLewisLadderDiagram(ladders, { tMinMs, tMaxMs, style = 'bands',
         out.marks = {
             beats: (marks.beats || []).map(b => ({ id: String(b.id), qrsOnMs: b.qrsOnMs, qrsOffMs: b.qrsOffMs ?? b.qrsOnMs + 95,
                                                    quality: b.quality === 'pvc' ? 'pvc' : 'normal', source: b.source === 'user' ? 'user' : 'imported',
-                                                   ...(b.origin === 'capture' || b.origin === 'fusion' || b.origin === 'paced' ? { origin: b.origin } : {}) })),
+                                                   ...(ORIGINS.includes(b.origin) ? { origin: b.origin } : {}) })),
             atrial: (marks.atrial || []).map(a => ({ id: String(a.id), tMs: a.tMs, source: a.source === 'user' ? 'user' : 'imported',
                                                      ...(a.origin === 'paced' ? { origin: 'paced' } : {}) })),
             durationMs: tMaxMs - tMinMs,

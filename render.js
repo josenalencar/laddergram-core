@@ -17,7 +17,7 @@
  * No state here: every function takes what it draws. No DOM either: a canvas is created only through
  * `createCanvas`, which defaults to the document's when there is one.
  */
-import { TIER_CATALOG, DEFAULT_TIERS } from './engine.js';
+import { TIER_CATALOG, DEFAULT_TIERS, isMeasured } from './engine.js';
 
 export const PX_PER_MM = 4;
 export const LABEL_W = 60;
@@ -130,7 +130,7 @@ export const EGM_LETTER_H = 14;
 export const EGM_GAIN_PX = 13;
 /** What each channel is called in the label column. */
 export const EGM_CHANNEL_LABELS = Object.freeze({
-    HRA: 'HRA', His: 'His', Hisp: 'His p', Hisd: 'His d',
+    SNE: 'SNE', HRA: 'HRA', His: 'His', Hisp: 'His p', Hisd: 'His d',
     CS910: 'CS 9-10', CS78: 'CS 7-8', CS56: 'CS 5-6', CS34: 'CS 3-4', CS12: 'CS 1-2',
     RVa: 'RVa', RB: 'RB', LB: 'LB', Stim: 'Stim', II: 'II', V1: 'V1',
 });
@@ -420,6 +420,19 @@ export function drawPathPx(ctx, p, labelled) {
         ctx.font = FONTS.pathLabel;
         ctx.fillStyle = color;
         const [ldx, ldy] = p.labelOffset || [0, 0];       // the editor lets a label be dragged; the offset rides on the placement
+        if (p.labelAnchor === 'cut-top') {
+            // the line where the reading changes: its name above the top tier, ending at the dashed line and
+            // pointing at it ("início da taquicardia →"), clear of every conduction line in the tiers below
+            labelled.add(p.label);
+            const top = Math.min(sy, ey), x = (sx + ex) / 2;
+            const s = `${p.label.replace(/^→\s*/, '')} →`;
+            ctx.textAlign = 'right';
+            ctx.fillText(s, x - 3 + ldx, top - 5 + ldy);
+            ctx.textAlign = 'left';
+            labelled.boxes = labelled.boxes || [];
+            labelled.boxes.push([x - 3 - ctx.measureText(s).width, top - 14, x - 3, top - 2]);
+            return;
+        }
         if (p.labelAnchor === 'end-right' || p.labelAnchor === 'start-below-right') {
             // short lines of text: just right of where the path ends, or right of and below where it starts
             // (the free corner between a vertical V line and the path leaving it)
@@ -623,9 +636,10 @@ export function resolveGroup(ladder, view, layout, g, { selected = null, visible
         events.push({
             x: view.xOf(e.tMs), y: yOf(layout, e.tier, e.frac, g),
             style: e.style === 'asterisk' || e.style === 'stim' ? e.style : 'dot',
-            // Open = measured on the tracing, filled = inferred. The engine says which by where the mark
-            // came from; a reader restyling one dot says it outright, and a colour travels the same way.
-            hollow: e.hollow != null ? !!e.hollow : e.source === 'user',
+            // Open = measured on the tracing, filled = inferred: a dot on an onset someone found on the tracing,
+            // whoever found it, is measured (isMeasured). A reader restyling one dot says it outright, and a
+            // colour travels the same way.
+            hollow: e.hollow != null ? !!e.hollow : isMeasured(e),
             highlight: !!(selId && (e.beatId === selId || e.atrialId === selId)),
             ...(e.color ? { color: e.color } : {}),
         });
@@ -811,7 +825,9 @@ export function resolveMarkers({ beats = [], atrial = [] }, view, layout, { sele
     const isSel = (kind, id) => !!(selected && selected.kind === kind && selected.id === id);
     const out = [];
     // engine: a mark a rhythm detector placed for the reader to accept, move or delete (drawn with a dashed handle)
-    for (const a of atrial) if (visible(a.tMs)) out.push({ x: Math.round(view.xOf(a.tMs)) + 0.5, color: COL_P, sel: isSel('atrial', a.id), user: a.source === 'user', tierTop: layout.bands.A.top, ...(a.source === 'engine' ? { engine: true } : {}) });
+    // inferred: a mark the reading placed by arithmetic (a flutter F of the fitted grid, the wave hidden halfway in 2:1) —
+    // selectable like any other, drawn dashed with a hollow handle: not on the tracing
+    for (const a of atrial) if (visible(a.tMs)) out.push({ x: Math.round(view.xOf(a.tMs)) + 0.5, color: COL_P, sel: isSel('atrial', a.id), user: a.source === 'user', tierTop: layout.bands.A.top, ...(a.source === 'engine' ? { engine: true } : {}), ...(a.source === 'inferred' ? { inferred: true } : {}), ...(a.source === 'anchor' ? { anchored: true } : {}) });
     for (const b of beats) if (visible(b.qrsOnMs)) out.push({ x: Math.round(view.xOf(b.qrsOnMs)) + 0.5, color: COL_Q, sel: isSel('beat', b.id), user: b.source === 'user', tierTop: layout.bands.V.top, ...(b.source === 'engine' ? { engine: true } : {}) });
     return out;
 }
@@ -835,15 +851,31 @@ export function drawMarkerPx(ctx, m, strip, markerLines) {
     ctx.globalAlpha = sel ? 1 : 0.55;
     ctx.lineWidth = sel ? 2.2 : 1.2;
     // full line across the tracing (editing), or — figures — only a short tick above the handle
+    const dashLine = (m.inferred || m.anchored) && !sel;
+    if (dashLine) ctx.setLineDash(m.anchored ? [7, 2] : [4, 3]);
     ctx.beginPath(); ctx.moveTo(x, markerLines || sel ? top : bottom - 16); ctx.lineTo(x, bottom); ctx.stroke();
+    if (dashLine) ctx.setLineDash([]);
     ctx.globalAlpha = 0.35; ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
     if (guide) { ctx.beginPath(); ctx.moveTo(x, bottom); ctx.lineTo(x, tierTop); ctx.stroke(); }
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     // handle at the strip foot: filled = auto, hollow = user
     ctx.fillStyle = sel ? COL_SEL : color;
+    if (m.anchored) {
+        // written by the atrial anchoring (a fixed VA / AV): a hollow diamond — not on the tracing, not yours, and
+        // moved with the anchor until you drag it (then it is yours)
+        ctx.beginPath(); ctx.moveTo(x, foot - 10); ctx.lineTo(x - 5, foot - 5); ctx.lineTo(x, foot); ctx.lineTo(x + 5, foot - 5); ctx.closePath();
+        ctx.fillStyle = COLORS.HOLLOW; ctx.fill();
+        ctx.strokeStyle = sel ? COL_SEL : color; ctx.lineWidth = 1.5; ctx.stroke();
+        return;
+    }
     ctx.beginPath(); ctx.moveTo(x, foot - 9); ctx.lineTo(x - 5, foot); ctx.lineTo(x + 5, foot); ctx.closePath();
-    if (user) { ctx.fillStyle = COLORS.HOLLOW; ctx.fill(); ctx.strokeStyle = sel ? COL_SEL : color; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (m.inferred) {
+        // placed by the reading, not found on the tracing: hollow, dashed outline
+        ctx.fillStyle = COLORS.HOLLOW; ctx.fill();
+        ctx.setLineDash([2, 1.5]); ctx.strokeStyle = sel ? COL_SEL : color; ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+    }
+    else if (user) { ctx.fillStyle = COLORS.HOLLOW; ctx.fill(); ctx.strokeStyle = sel ? COL_SEL : color; ctx.lineWidth = 1.5; ctx.stroke(); }
     else if (m.engine) {
         // a detector's proposal: half-filled, dashed outline — not the reader's yet
         ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1;

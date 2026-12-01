@@ -34,6 +34,46 @@ const P_SINUS = [[22, 12, 0.14, unit([0.25, 0.85, 0.45])], [53, 16, 0.1, unit([0
 const P_RETRO = [[36, 18, 0.2, unit([-0.1, -0.95, 0.3])], [70, 14, 0.05, unit([-0.1, -0.95, 0.3])]];
 const SPIKE = [[0, 1.2, 1.1, unit([0.3, 0.8, 0.5])]];
 const P_PAC = [[34, 15, 0.1, unit([0.35, 0.6, 0.7])], [62, 16, 0.07, unit([0.7, 0.3, -0.4])]];
+// Where a P leaves the sinus node complex (wandering pacemaker, P.exitSite): the superior node gives the tallest
+// inferior P; the inferior node / low crista terminalis a P directed upward and leftward (negative in II, III and
+// aVF, positive in I and aVL); the coronary sinus ostium a P negative in II, III and aVF, flat in I, positive in V1.
+const P_EXIT = {
+    superior: [[22, 12, 0.17, unit([0.2, 0.9, 0.4])], [53, 16, 0.11, unit([0.7, 0.5, -0.5])]],
+    mid: P_SINUS,
+    inferior: [[24, 13, 0.2, unit([0.5, -0.8, 0.33])], [54, 16, 0.08, unit([0.7, -0.55, -0.4])]],
+    cs: [[26, 14, 0.15, unit([-0.15, -0.92, 0.36])], [56, 15, 0.06, unit([-0.1, -0.9, 0.3])]],
+};
+const pTemplate = (p) => (p.kind === 'retro' ? P_RETRO : p.kind === 'pac' ? P_PAC : P_EXIT[p.exitSite] ?? P_SINUS);
+
+/**
+ * A timeline with its shorthands written out. `snClock` describes the sinus node instead of its P waves:
+ *   { cycleMs, firstMs = 300, sact: [60, 140, 180, null], pr = 160 | [..], morph = 'normal', exitSite?: [..], untilMs? }
+ * the node fires every cycleMs from firstMs; discharge k leaves it after sact[k mod n] ms (its P) or, when that
+ * is null, does not leave it (a blocked discharge); each P conducts with pr (or pr[k mod n]). The discharges go
+ * into `SN` ([{ t, exit, sact }], the ladder's sinus node, drawn exactly as given), the P and QRS are added to
+ * the ones already listed. Pure: the input is not changed.
+ */
+export function expandTimeline(tl) {
+    const c = tl && tl.snClock;
+    if (!c) return tl;
+    const dur = tl.durationMs ?? DUR;
+    const cyc = Number(c.cycleMs), first = Number(c.firstMs ?? 300), until = Number(c.untilMs ?? dur - 150);
+    const pat = Array.isArray(c.sact) && c.sact.length ? c.sact : [60];
+    const at = (v, k) => (Array.isArray(v) ? v[k % v.length] : v);
+    const SN = (tl.SN || []).slice(), P = (tl.P || []).slice(), QRS = (tl.QRS || []).slice();
+    for (let k = 0, t = first; t < until && cyc > 0; k++, t += cyc) {
+        const sa = at(pat, k);
+        if (sa == null) { SN.push({ t, exit: false }); continue; }
+        const site = c.exitSite ? at(c.exitSite, k) : null;
+        SN.push({ t, exit: true, sact: sa });
+        P.push({ t: t + sa, kind: 'sinus', ...(site ? { exitSite: site } : {}) });
+        const pr = at(c.pr ?? 160, k);
+        if (pr != null && t + sa + pr < dur - 120) QRS.push({ t: t + sa + pr, morph: c.morph ?? 'normal' });
+    }
+    const out = { ...tl, SN: SN.sort((a, b) => a.t - b.t), P: P.sort((a, b) => a.t - b.t), QRS: QRS.sort((a, b) => a.t - b.t) };
+    delete out.snClock;
+    return out;
+}
 const QRS = {
     normal: { width: 95, parts: [[14, 6, 0.18, unit([-0.4, 0.1, 0.9])], [44, 11, 1.5, unit([0.55, 0.75, -0.35])], [72, 9, 0.35, unit([-0.2, -0.5, -0.45])]],
               t: [[1, 55, 0.32, unit([0.45, 0.7, 0.35])], [1.12, 35, 0.08, unit([0.45, 0.7, 0.35])]] },
@@ -94,13 +134,16 @@ const qtFor = (rr) => Math.max(300, Math.min(460, 400 * Math.sqrt(Math.max(300, 
 
 /**
  * Timeline → 12-lead record.
- * timeline = { durationMs, P: [{t, kind}], QRS: [{t, morph}], flutter: {cycleMs, phaseMs} | null, af: bool }
+ * timeline = { durationMs, P: [{t, kind, exitSite?}], QRS: [{t, morph}], flutter: {cycleMs, phaseMs} | null,
+ *              af: bool | { fromMs, toMs, amp? }, SN?: [{ t, exit, sact? }] (the sinus node, for the ladder only), snClock? }
+ * exitSite: 'superior' | 'mid' | 'inferior' | 'cs' (P morphology of a wandering pacemaker; sinus = mid).
  */
 export function synthesizeEcg(timeline, { fs = SYNTH_FS, seed = 7, name = 'synthetic' } = {}) {
+    timeline = expandTimeline(timeline);
     const n = Math.round(timeline.durationMs * fs / 1000);
     const acc = { n, leads: Object.fromEntries(LEADS.map(l => [l, new Float32Array(n)])) };
     const rnd = lcg(seed);
-    for (const p of timeline.P || []) addBumps(acc, fs, p.t, p.kind === 'retro' ? P_RETRO : p.kind === 'pac' ? P_PAC : P_SINUS);
+    for (const p of timeline.P || []) addBumps(acc, fs, p.t, pTemplate(p));
     // pacemaker stimuli: a spike 2 ms before the activation it starts (bipolar: small, narrow, in every lead)
     for (const t of [...(timeline.P || []).filter(p => p.paced), ...(timeline.QRS || []).filter(q => q.paced)].map(x => x.t)) {
         addBumps(acc, fs, t - 2, SPIKE);
@@ -136,12 +179,24 @@ export function synthesizeEcg(timeline, { fs = SYNTH_FS, seed = 7, name = 'synth
         const vec = unit([-0.2, 0.35, 0.9]);
         const proj = LEADS.map(l => vec[0] * AXIS[l][0] + vec[1] * AXIS[l][1] + vec[2] * AXIS[l][2]);
         const comps = [[5.3, rnd() * 6.28], [6.1, rnd() * 6.28], [7.4, rnd() * 6.28]];
+        // `af: { fromMs, toMs }`: fibrillation over that stretch only (it starts and stops within 60 ms), e.g. the
+        // tachy-brady syndrome — AF that terminates into a pause
+        // (`amp` scales the f waves: 1 = the fine AF of the examples, 2–3 = coarse AF that reads on a printed strip)
+        const win = typeof timeline.af === 'object' ? { a: Number(timeline.af.fromMs ?? 0), b: Number(timeline.af.toMs ?? timeline.durationMs) } : null;
+        const fAmp = typeof timeline.af === 'object' && Number(timeline.af.amp) > 0 ? Number(timeline.af.amp) : 1;
+        const ramp = 60;
         for (let i = 0; i < n; i++) {
             const t = i / fs;
-            const env = 0.75 + 0.25 * Math.sin(2 * Math.PI * 0.4 * t + 1.3);
+            let gate = 1;
+            if (win) {
+                const ms = t * 1000;
+                if (ms < win.a || ms > win.b) continue;
+                gate = Math.min(1, (ms - win.a) / ramp + (win.a <= 0 ? 1 : 0), (win.b - ms) / ramp + (win.b >= timeline.durationMs ? 1 : 0));
+            }
+            const env = gate * (0.75 + 0.25 * Math.sin(2 * Math.PI * 0.4 * t + 1.3));
             let v = 0;
             for (const [f, ph] of comps) v += Math.sin(2 * Math.PI * f * t + ph + 0.6 * Math.sin(2 * Math.PI * 0.7 * t));
-            v *= 0.022 * env;
+            v *= 0.022 * fAmp * env;
             for (let k = 0; k < 12; k++) acc.leads[LEADS[k]][i] += v * proj[k];
         }
     }

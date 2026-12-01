@@ -1,3 +1,4 @@
+import { extractFeatures } from '../features.js';
 // Paced rhythms (the 'paced' reading): the mode is read from the marks flagged paced, a stimulus is its own glyph
 // (never the focus asterisk, never a second dot on the V line), and the device's timing is stated, not invented.
 //
@@ -89,6 +90,24 @@ section('the rules: paced only with paced marks, and suggested with them');
     ok('… and every other reading carries a caution', plausibility(beats, atrial).verdicts.avb3.status === 'caution');
     const plain = beats.map(({ origin, ...b }) => b);
     ok('without them: excluded', plausibility(plain, atrial).verdicts.paced.status === 'excluded');
+}
+
+section('a stated mode (params.pacingMode, 1.35.6): DDD inhibited AS–VS, and the marker channel as features');
+{
+    const { beats, atrial } = reading('vviChb');
+    const plain = beats.map(({ origin, ...b }) => b);
+    ok('stated mode: the paced reading is not excluded without paced marks', plausibility(plain, atrial, { pacingMode: 3 }).verdicts.paced.status !== 'excluded');
+    const sinusBeats = [300, 1100, 1900, 2700].map((t, i) => ({ id: 'q' + i, qrsOnMs: t, qrsOffMs: t + 90 }));
+    const sinusP = sinusBeats.map((b, i) => ({ id: 'p' + i, tMs: b.qrsOnMs - 160 }));
+    const L = buildLadder({ beats: sinusBeats, atrial: sinusP, mechanism: 'paced', params: { pacingMode: 3 }, tiers: ['A', 'AV', 'V', 'PM'], durationMs: 3500 });
+    ok('AS–VS: mode DDD as stated', L.pacing.mode === 'DDD' && L.pacing.modeBasis === 'stated');
+    ok('… the PM row shows AS and VS', L.events.filter(e => e.role === 'pm-as').length === 4 && L.events.filter(e => e.role === 'pm-vs').length === 4);
+    const f = extractFeatures(L, sinusBeats, sinusP);
+    ok('features.pacing: 4 × AS-VS', f.pacing && f.pacing.patterns['AS-VS'] === 4 && f.pacing.nVP === 0);
+    const d = reading('ddd');
+    const fd = extractFeatures(buildLadder(d), d.beats, d.atrial);
+    ok('read from the marks: basis measured, markers per beat', fd.pacing.modeBasis === 'measured' && fd.pacing.markers.length === d.beats.length && fd.pacing.nVP === d.beats.filter(b => b.origin === 'paced').length);
+    ok('no paced reading: no pacing block', !('pacing' in extractFeatures(buildLadder({ ...reading('sinus'), mechanism: 'avnodal' }), [], [])));
 }
 
 section('drawn, exported and read as electrograms');
